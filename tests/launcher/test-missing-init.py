@@ -42,7 +42,6 @@ header = r"""
 #define SHELLSPAWN_SOCKPATH "/var/run/shellspawn.sock"
 static const char *prefix = "/synthetic-prefix";
 static const char *g_serverPath = INSTALL_PREFIX "/bin/darlingserver";
-static const char *g_mldrPath = INSTALL_PREFIX "/libexec/darling/usr/libexec/darling/mldr";
 static uid_t g_originalUid = 1000;
 static int scan_result;
 static pid_t detected_server;
@@ -54,9 +53,7 @@ int launcherFindPrefixServer(const char *proc, const char *p, uid_t uid,
     return scan_result;
 }
 static int orphan_result;
-int launcherFindOrphanedInit(const char *proc, const char *p, uid_t uid,
-    const char *mldr, pid_t *init) {
-    (void)proc; (void)p; (void)uid; (void)mldr;
+static int findOrphanedInit(pid_t *init) {
     *init = 8003;
     return orphan_result;
 }

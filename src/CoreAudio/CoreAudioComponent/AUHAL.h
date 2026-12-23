@@ -23,6 +23,7 @@ along with Darling.  If not, see <http://www.gnu.org/licenses/>.
 #include "AURingBuffer.h"
 #include <CoreAudio/AudioHardware.h>
 #include <memory>
+#include <atomic>
 #include <stdint.h>
 #include <vector>
 

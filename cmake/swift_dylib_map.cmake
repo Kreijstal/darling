@@ -52,6 +52,7 @@ set(DARLING_SWIFT_GENERATED_DYLIBS
 	libswiftsys_time.dylib
 	libswiftunistd.dylib
 	libswiftWebKit.dylib
+	libswiftCoreCompat.dylib
 )
 
 set(DARLING_SWIFT_FRAMEWORKS
@@ -147,6 +148,31 @@ function(_darling_swift_dylib_map_compute out)
 	set(${out} "${map}" PARENT_SCOPE)
 endfunction()
 
+# The optional source-built supplements. Their options are defined in the Foundation and
+# CoreData CMakeLists, so unlike the map above this is evaluated for every target and not
+# cached: a target configured before the option exists would otherwise keep the old answer.
+function(_darling_swift_supplement_map out)
+	set(map "")
+
+	# Foundation reexports this optional source-built library. Its consumers
+	# must resolve the guest install name to the build output too.
+	if (DARLING_FOUNDATION_SWIFT_SUPPLEMENT)
+		set(supplement_path "${CMAKE_BINARY_DIR}/src/external/foundation/swift/libDarlingFoundationSupplement.dylib")
+		string(APPEND map " -Wl,-dylib_file,/usr/lib/swift/libDarlingFoundationSupplement.dylib:${supplement_path} -Wl,-dylib_file,@rpath/libDarlingFoundationSupplement.dylib:${supplement_path}")
+		# It was linked against the SDK, under the unversioned framework
+		# paths: targets linked without the SDK (Ruby's bundles) need them too.
+		string(APPEND map " -Wl,-dylib_file,/System/Library/Frameworks/Foundation.framework/Foundation:${CMAKE_BINARY_DIR}/src/external/foundation/Foundation -Wl,-dylib_file,/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation:${CMAKE_BINARY_DIR}/src/external/corefoundation/CoreFoundation")
+	endif()
+
+	# CoreData's source-built generic Swift API is reexported to SDK clients.
+	if (DARLING_COREDATA_SWIFT_SUPPLEMENT)
+		set(supplement_path "${CMAKE_BINARY_DIR}/src/external/cocotron/CoreData/swift/libDarlingCoreDataSupplement.dylib")
+		string(APPEND map " -Wl,-dylib_file,/usr/lib/swift/libDarlingCoreDataSupplement.dylib:${supplement_path} -Wl,-dylib_file,@rpath/libDarlingCoreDataSupplement.dylib:${supplement_path}")
+	endif()
+
+	set(${out} "${map}" PARENT_SCOPE)
+endfunction()
+
 function(add_swift_dylib_map target)
 	if (NOT TARGET ${target})
 		return()
@@ -157,6 +183,9 @@ function(add_swift_dylib_map target)
 		_darling_swift_dylib_map_compute(map)
 		set_property(GLOBAL PROPERTY DARLING_SWIFT_DYLIB_MAP "${map}")
 	endif()
+
+	_darling_swift_supplement_map(supplement_map)
+	string(APPEND map "${supplement_map}")
 
 	if (map)
 		set_property(TARGET ${target} APPEND_STRING PROPERTY LINK_FLAGS " ${map}")

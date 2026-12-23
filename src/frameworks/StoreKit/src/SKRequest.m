@@ -18,28 +18,43 @@
 */
 
 #import <StoreKit/SKRequest.h>
-#import <darling-stub-forwarding.h>
 
-@implementation SKRequest
+extern NSString *const SKErrorDomain;
 
-- (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector
-{
-    return [super methodSignatureForSelector: aSelector] ?: DarlingStubMethodSignature(aSelector);
+// There is no App Store: a request answers on the main queue once started, and a cancelled
+// request answers nothing. Subclasses decide the answer in -_respond.
+@implementation SKRequest {
+    BOOL _cancelled;
 }
 
-- (void)forwardInvocation:(NSInvocation *)anInvocation
+@synthesize delegate = _delegate;
+
+- (void)_respond
 {
-    DarlingStubForwardInvocation(self, anInvocation);
+    if ([_delegate respondsToSelector:@selector(requestDidFinish:)])
+        [_delegate requestDidFinish:self];
 }
 
-+ (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector
+- (void)_failWithCode:(NSInteger)code description:(NSString *)description
 {
-    return [super methodSignatureForSelector: aSelector] ?: DarlingStubMethodSignature(aSelector);
+    NSError *error = [NSError errorWithDomain:SKErrorDomain code:code userInfo:@{ NSLocalizedDescriptionKey: description }];
+    if ([_delegate respondsToSelector:@selector(request:didFailWithError:)])
+        [_delegate request:self didFailWithError:error];
 }
 
-+ (void)forwardInvocation:(NSInvocation *)anInvocation
+- (void)start
 {
-    DarlingStubForwardInvocation(self, anInvocation);
+    [self retain];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (!_cancelled)
+            [self _respond];
+        [self release];
+    });
+}
+
+- (void)cancel
+{
+    _cancelled = YES;
 }
 
 @end

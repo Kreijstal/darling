@@ -18,9 +18,15 @@
 */
 
 #import <AuthenticationServices/ASAuthorizationAppleIDProvider.h>
+#import <AuthenticationServices/ASAuthorizationAppleIDRequest.h>
 #import <darling-stub-forwarding.h>
 
 @implementation ASAuthorizationAppleIDProvider
+
+- (ASAuthorizationAppleIDRequest *)createRequest
+{
+    return [[[ASAuthorizationAppleIDRequest alloc] init] autorelease];
+}
 
 - (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector
 {

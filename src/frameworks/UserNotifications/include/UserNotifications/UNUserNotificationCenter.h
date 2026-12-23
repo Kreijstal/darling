@@ -26,6 +26,20 @@
 @protocol UNUserNotificationCenterDelegate;
 @class UNUserNotificationCenter, UNNotificationSettings, UNNotificationRequest, UNNotificationCategory, UNNotification, UNNotificationResponse;
 
+typedef NS_ENUM(NSInteger, UNErrorCode) {
+    UNErrorCodeNotificationsNotAllowed = 1,
+    UNErrorCodeAttachmentInvalidURL = 100,
+    UNErrorCodeAttachmentUnrecognizedType,
+    UNErrorCodeAttachmentInvalidFileSize,
+    UNErrorCodeAttachmentNotInDataStore,
+    UNErrorCodeAttachmentMoveIntoDataStoreFailed,
+    UNErrorCodeAttachmentCorrupt,
+    UNErrorCodeNotificationInvalidNoDate = 1400,
+    UNErrorCodeNotificationInvalidNoContent,
+    UNErrorCodeContentProvidingObjectNotAllowed = 1500,
+    UNErrorCodeContentProvidingInvalid,
+};
+
 typedef NS_OPTIONS(NSUInteger, UNAuthorizationOptions) {
     UNAuthorizationOptionBadge = (1 << 0),
     UNAuthorizationOptionSound = (1 << 1),
@@ -34,7 +48,8 @@ typedef NS_OPTIONS(NSUInteger, UNAuthorizationOptions) {
     UNAuthorizationOptionCriticalAlert = (1 << 4),
     UNAuthorizationOptionProvidesAppNotificationSettings = (1 << 5),
     UNAuthorizationOptionProvisional = (1 << 6),
-    UNAuthorizationOptionAnnouncement = (1 << 7)
+    UNAuthorizationOptionAnnouncement = (1 << 7),
+    UNAuthorizationOptionTimeSensitive = (1 << 8)
 };
 
 typedef NS_OPTIONS(NSUInteger, UNNotificationPresentationOptions) {
@@ -87,6 +102,9 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
 
 - (void) setNotificationCategories: (NSSet<UNNotificationCategory *> *) categories;
 - (void) getNotificationCategoriesWithCompletionHandler: (void (^)(NSSet<UNNotificationCategory *> *categories)) completionHandler;
+#if TARGET_OS_IPHONE
+- (void) setBadgeCount: (NSInteger) newBadgeCount withCompletionHandler: (void (^)(NSError *error)) completionHandler;
+#endif
 
 @end
 

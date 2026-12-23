@@ -19,6 +19,7 @@
 
 #include <Foundation/Foundation.h>
 
+@class SKPayment;
 @class SKPaymentQueue;
 @class SKPaymentTransaction;
 
@@ -32,11 +33,15 @@
 
 @interface SKPaymentQueue : NSObject
 
-// Payments are not available: canMakePayments is NO and the queue never holds
-// transactions or notifies observers.
+// Payments are not available: canMakePayments is NO, the queue never holds transactions, and
+// observers only learn that restoring purchases failed.
 + (SKPaymentQueue *)defaultQueue;
 + (BOOL)canMakePayments;
 @property (nonatomic, readonly) NSArray<SKPaymentTransaction *> *transactions;
+- (void)addPayment:(SKPayment *)payment;
+- (void)restoreCompletedTransactions;
+- (void)restoreCompletedTransactionsWithApplicationUsername:(NSString *)username;
+- (void)finishTransaction:(SKPaymentTransaction *)transaction;
 - (void)addTransactionObserver:(id<SKPaymentTransactionObserver>)observer;
 - (void)removeTransactionObserver:(id<SKPaymentTransactionObserver>)observer;
 

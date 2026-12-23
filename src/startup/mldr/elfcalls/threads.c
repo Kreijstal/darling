@@ -17,6 +17,9 @@ You should have received a copy of the GNU General Public License
 along with Darling.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#if defined(__ANDROID__)
+#include <android/api-level.h>
+#endif
 #include "threads.h"
 #include <pthread.h>
 #include <sys/mman.h>
@@ -239,7 +242,6 @@ static void* darling_thread_create(unsigned long stack_size, unsigned long pth_o
 	int create_error = pthread_create(&nativeLibcThread, &attr, darling_thread_entry, &args);
 	pthread_sigmask(SIG_SETMASK, &own_mask, NULL);
 	pthread_attr_destroy(&attr);
-
 	if (create_error != 0) {
 		// The thread never started: release what was allocated for it, and
 		// do not wait for a check-in that will not happen.
@@ -603,10 +605,22 @@ void __darling_thread_rpc_socket_refresh(void) {
  * from the native thread pointer (ARM64 only). Nothing else may use this
  * storage. The variable lives in the main executable's static TLS, so its
  * offset from the thread pointer is the same on every native thread. */
+#ifndef __ANDROID__
 static __thread void* darwin_tsd_slot;
+#endif
 
 uintptr_t __darling_arm64_tsd_slot_offset(void) {
+#ifdef __ANDROID__
+    /* The NDK emulates __thread for API levels below 29: the variable is then
+     * allocated on the heap, at no fixed offset from the thread pointer. Bionic
+     * reserves a word of its thread control block for applications instead,
+     * TLS_SLOT_APP (slot 2), from API level 29 on. Before that the same word
+     * was errno, so report no slot: 0 is refused by every user of the offset,
+     * and the guest looks its TSD base up in a table. */
+    return android_get_device_api_level() >= 29 ? 2 * sizeof(void*) : 0;
+#else
     return (uintptr_t)&darwin_tsd_slot - (uintptr_t)__builtin_thread_pointer();
+#endif
 }
 
 /* The C library's restartable sequences area (glibc 2.35 and later, see

@@ -65,6 +65,8 @@ add_framework(CoreImage
         src/CIGenericMetalProcessorSingleChannel.m
         src/CIGenericMetalProcessor.m
         src/CIContext.m
+        src/CIContextAdditions.m
+        src/CIImageAdditions.m
         src/CIContextCache.m
         src/CIReductionFilter.m
         src/CIAreaAverage.m

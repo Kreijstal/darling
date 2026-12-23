@@ -34,13 +34,13 @@ extern const CFStringRef kCVPixelBufferPoolMaximumBufferAgeKey;
 extern const CFStringRef kCVPixelBufferPoolMinimumBufferCountKey;
 extern const CFStringRef kCVPixelBufferPoolAllocationThresholdKey;
 
+typedef CF_OPTIONS(CVOptionFlags, CVPixelBufferPoolFlushFlags) {
+	kCVPixelBufferPoolFlushExcessBuffers = 1,
+};
+
 CV_EXPORT CFTypeID CVPixelBufferPoolGetTypeID(void);
 CV_EXPORT CVPixelBufferPoolRef CVPixelBufferPoolRetain(CVPixelBufferPoolRef pixelBufferPool);
 CV_EXPORT void CVPixelBufferPoolRelease(CVPixelBufferPoolRef pixelBufferPool);
-
-// The attributes the pool was created with: the pool's own and those of its pixel buffers.
-CV_EXPORT CFDictionaryRef CV_NULLABLE CVPixelBufferPoolGetAttributes(CVPixelBufferPoolRef pool);
-CV_EXPORT CFDictionaryRef CV_NULLABLE CVPixelBufferPoolGetPixelBufferAttributes(CVPixelBufferPoolRef pool);
 
 CV_EXPORT CVReturn CVPixelBufferPoolCreate(
 	CFAllocatorRef allocator,
@@ -55,20 +55,16 @@ CV_EXPORT CVReturn CVPixelBufferPoolCreatePixelBuffer(
 	CVPixelBufferRef *pixelBufferOut
 );
 
-typedef CF_OPTIONS(CVOptionFlags, CVPixelBufferPoolFlushFlags) {
-	// Free every unused buffer, not only those that have aged out.
-	kCVPixelBufferPoolFlushExcessBuffers = 1,
-};
-
-// Frees as many unused buffers of the pool as possible.
-CV_EXPORT void CVPixelBufferPoolFlush(CVPixelBufferPoolRef pool, CVPixelBufferPoolFlushFlags options);
-
 CV_EXPORT CVReturn CVPixelBufferPoolCreatePixelBufferWithAuxAttributes(
 	CFAllocatorRef allocator,
 	CVPixelBufferPoolRef pixelBufferPool,
 	CFDictionaryRef auxAttributes,
 	CVPixelBufferRef *pixelBufferOut
 );
+
+CV_EXPORT CFDictionaryRef CVPixelBufferPoolGetAttributes(CVPixelBufferPoolRef pool);
+CV_EXPORT CFDictionaryRef CVPixelBufferPoolGetPixelBufferAttributes(CVPixelBufferPoolRef pool);
+CV_EXPORT void CVPixelBufferPoolFlush(CVPixelBufferPoolRef pool, CVPixelBufferPoolFlushFlags options);
 
 __END_DECLS
 

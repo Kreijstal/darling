@@ -118,11 +118,23 @@ if (COMPONENT_gui)
 	# InputSprocket, the input abstraction of classic Mac OS games (PowerPC programs only)
 	darling_add_unit(fw-InputSprocket InputSprocket)
 	darling_add_unit(gui-cluster ImageIO)
-	darling_add_unit(fw-UIKit UIKit)
+	if (DARLING_IOS)
+		add_subdirectory(UIKit/ios)
+	else()
+		darling_add_unit(fw-UIKit UIKit)
+	endif()
 	# iOS's OpenGL ES is the host's (EGL and GLES), reached through mldr.
 	darling_add_unit(fw-OpenGLES OpenGLES)
 	# OpenCL uses the host's ICD loader, reached through mldr.
 	darling_add_unit(fw-OpenCL OpenCL)
+	if (DARLING_IOS)
+		add_subdirectory(MobileCoreServices)
+		add_subdirectory(BackgroundTasks)
+		add_subdirectory(SafariServices/ios)
+		# Needs a host Swift compiler (cmake/swift_ios.cmake); skips itself otherwise.
+		add_subdirectory(SwiftUI)
+		add_subdirectory(SwiftIOSModules)
+	endif()
 endif()
 
 # this is for all the other stubbed frameworks

@@ -182,6 +182,11 @@ target_include_directories(od_passwd_file_test PRIVATE
 	${CMAKE_SOURCE_DIR}/src/frameworks/OpenDirectory/CFOpenDirectory/src)
 add_test(NAME od_passwd_file COMMAND od_passwd_file_test)
 
+# when access() may answer for faccessat(AT_EACCESS), which Android's bionic rejects
+add_executable(launcher_access_fallback_test ${CMAKE_SOURCE_DIR}/tests/launcher/access-fallback.c)
+target_include_directories(launcher_access_fallback_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME launcher_access_fallback COMMAND launcher_access_fallback_test)
+
 # the setuid launcher's id switching; the test supplies its own id system calls
 add_executable(launcher_ids_test ${CMAKE_SOURCE_DIR}/tests/launcher/ids.c launcher-ids.c)
 target_include_directories(launcher_ids_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

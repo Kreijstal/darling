@@ -1,7 +1,7 @@
 /*
  This file is part of Darling.
 
- Copyright (C) 2026 Lubos Dolezel
+ Copyright (C) 2026 Darling Developers
 
  Darling is free software: you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
@@ -20,25 +20,30 @@
 #ifndef _VTPIXELROTATIONSESSION_H_
 #define _VTPIXELROTATIONSESSION_H_
 
-#include <CoreFoundation/CoreFoundation.h>
-#include <CoreVideo/CVPixelBuffer.h>
-#include <VideoToolbox/VTPixelRotationProperties.h>
+#include <VideoToolbox/VTBase.h>
+#include <VideoToolbox/VTErrors.h>
+#include <VideoToolbox/VTSession.h>
+#include <CoreVideo/CoreVideo.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+CF_IMPLICIT_BRIDGING_ENABLED
 
-typedef struct OpaqueVTPixelRotationSession *VTPixelRotationSessionRef;
+typedef struct CF_BRIDGED_TYPE(id) OpaqueVTPixelRotationSession *VTPixelRotationSessionRef;
 
-OSStatus VTPixelRotationSessionCreate(CFAllocatorRef allocator,
-	VTPixelRotationSessionRef *pixelRotationSessionOut);
-void VTPixelRotationSessionInvalidate(VTPixelRotationSessionRef session);
-CFTypeID VTPixelRotationSessionGetTypeID(void);
-OSStatus VTPixelRotationSessionRotateImage(VTPixelRotationSessionRef session,
+VT_EXPORT OSStatus VTPixelRotationSessionCreate(CFAllocatorRef allocator,
+	CF_RETURNS_RETAINED VTPixelRotationSessionRef *pixelRotationSessionOut);
+VT_EXPORT void VTPixelRotationSessionInvalidate(VTPixelRotationSessionRef session);
+VT_EXPORT CFTypeID VTPixelRotationSessionGetTypeID(void);
+VT_EXPORT OSStatus VTPixelRotationSessionRotateImage(VTPixelRotationSessionRef session,
 	CVPixelBufferRef sourceBuffer, CVPixelBufferRef destinationBuffer);
 
-#ifdef __cplusplus
-}
-#endif
+VT_EXPORT const CFStringRef kVTPixelRotationPropertyKey_Rotation;
+VT_EXPORT const CFStringRef kVTRotation_0;
+VT_EXPORT const CFStringRef kVTRotation_CW90;
+VT_EXPORT const CFStringRef kVTRotation_180;
+VT_EXPORT const CFStringRef kVTRotation_CCW90;
+VT_EXPORT const CFStringRef kVTPixelRotationPropertyKey_FlipHorizontalOrientation;
+VT_EXPORT const CFStringRef kVTPixelRotationPropertyKey_FlipVerticalOrientation;
+
+CF_IMPLICIT_BRIDGING_DISABLED
 
 #endif

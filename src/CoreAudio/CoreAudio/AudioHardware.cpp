@@ -19,6 +19,8 @@ along with Darling.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <CoreAudio/AudioHardware.h>
 #include "AudioHardwareImpl.h"
+#include <ctype.h>
+#include <arpa/inet.h>
 #include "pulse/AudioHardwareImplPA.h"
 #include "pulse/AudioHardwareImplPAOutput.h"
 #include "pulse/AudioHardwareImplPAInput.h"
@@ -35,6 +37,8 @@ along with Darling.  If not, see <http://www.gnu.org/licenses/>.
 #include "pipewire/PWConfig.h"
 #include <pipe_client.h>
 #endif
+#include "aaudio/AAudioLibrary.h"
+#include "aaudio/AudioHardwareImplAAudio.h"
 #include <CarbonCore/MacErrors.h>
 #include <algorithm>
 #include <cstring>
@@ -101,6 +105,16 @@ static void initObjects()
 			return;
 		}
 #endif
+		// Android has AAudio, and no PulseAudio unless Termux runs one.
+		if (AAudioLibrary::get())
+		{
+			g_objects.insert(std::make_pair(kAudioObjectSystemObject, std::make_unique<AudioHardwareImplAAudio>(kAudioObjectSystemObject)));
+			g_objects.insert(std::make_pair(kAudioObjectSystemObject + 1, std::make_unique<AudioHardwareImplAAudioOutput>(kAudioObjectSystemObject + 1, AAUDIO_USAGE_GAME)));
+			g_objects.insert(std::make_pair(kAudioObjectSystemObject + 2, std::make_unique<AudioHardwareImplAAudio>(kAudioObjectSystemObject + 2)));
+			g_objects.insert(std::make_pair(kAudioObjectSystemObject + 3, std::make_unique<AudioHardwareImplAAudioOutput>(kAudioObjectSystemObject + 3, AAUDIO_USAGE_ASSISTANCE_SONIFICATION)));
+			return;
+		}
+		// TODO: Or ALSA
 		g_objects.insert(std::make_pair(kAudioObjectSystemObject, std::make_unique<AudioHardwareImplPA>(kAudioObjectSystemObject)));
 		g_objects.insert(std::make_pair(kAudioObjectSystemObject + 1, std::make_unique<AudioHardwareImplPAOutput>(kAudioObjectSystemObject + 1)));
 		g_objects.insert(std::make_pair(kAudioObjectSystemObject + 2, std::make_unique<AudioHardwareImplPAInput>(kAudioObjectSystemObject + 2)));
@@ -631,4 +645,23 @@ OSStatus AudioDeviceGetNearestStartTime(AudioObjectID inDevice,
 		return kAudioHardwareBadObjectError;
 	
 	return obj->getNearestStartTime(ioRequestedStartTime, inFlags);
+}
+
+extern "C" const char* GetMacOSStatusErrorString(OSStatus err)
+{
+	static __thread char str[32];
+	char fourcc[5];
+	*(uint32_t*)fourcc = htonl((uint32_t)err);
+	fourcc[4] = '\0';
+	if (isprint((unsigned char)fourcc[0]) && isprint((unsigned char)fourcc[1]) && isprint((unsigned char)fourcc[2]) && isprint((unsigned char)fourcc[3])) {
+		snprintf(str, sizeof(str), "'%s'", fourcc);
+	} else {
+		snprintf(str, sizeof(str), "%d", (int)err);
+	}
+	return str;
+}
+
+extern "C" const char* GetMacOSStatusCommentString(OSStatus err)
+{
+	return "";
 }

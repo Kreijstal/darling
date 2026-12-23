@@ -18,28 +18,27 @@
 */
 
 #import <StoreKit/SKProductsResponse.h>
-#import <darling-stub-forwarding.h>
 
 @implementation SKProductsResponse
 
-- (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector
+@synthesize products = _products;
+@synthesize invalidProductIdentifiers = _invalidProductIdentifiers;
+
+- (instancetype)_initWithProducts:(NSArray *)products invalidProductIdentifiers:(NSArray *)invalid
 {
-    return [super methodSignatureForSelector: aSelector] ?: DarlingStubMethodSignature(aSelector);
+    if ((self = [super init]) != nil)
+    {
+        _products = [products copy];
+        _invalidProductIdentifiers = [invalid copy];
+    }
+    return self;
 }
 
-- (void)forwardInvocation:(NSInvocation *)anInvocation
+- (void)dealloc
 {
-    DarlingStubForwardInvocation(self, anInvocation);
-}
-
-+ (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector
-{
-    return [super methodSignatureForSelector: aSelector] ?: DarlingStubMethodSignature(aSelector);
-}
-
-+ (void)forwardInvocation:(NSInvocation *)anInvocation
-{
-    DarlingStubForwardInvocation(self, anInvocation);
+    [_products release];
+    [_invalidProductIdentifiers release];
+    [super dealloc];
 }
 
 @end

@@ -124,6 +124,16 @@ if (COMPONENT_system)
 	darling_add_unit(pfw-AppleSRP AppleSRP)
 endif()
 
+# What iOS apps and the iOS home screen link
+if (COMPONENT_gui AND DARLING_IOS)
+	set(CMAKE_INSTALL_DEFAULT_COMPONENT_NAME "gui")
+	add_subdirectory(Celestial)
+	add_subdirectory(DarlingBoard)
+	add_subdirectory(Preferences)
+	add_subdirectory(SpringBoardServices)
+	add_subdirectory(WebKitLegacy)
+endif()
+
 # this is for all the other stubbed frameworks
 if (COMPONENT_gui_stubs)
 	set(CMAKE_INSTALL_DEFAULT_COMPONENT_NAME "gui_stubs")

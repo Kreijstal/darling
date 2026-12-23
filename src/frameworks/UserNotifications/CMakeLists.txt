@@ -16,6 +16,14 @@ generate_sdk_framework(UserNotifications
     HEADER "include/UserNotifications"
 )
 
+# The notification center: on usernoted, or for iOS on usernotificationsd and SpringBoard.
+if (DARLING_IOS)
+	set(notification_center_sources src/UNLiteNotificationCenter.m src/UNLite.m)
+	set_source_files_properties(${notification_center_sources} PROPERTIES COMPILE_FLAGS -fobjc-arc)
+else ()
+	set(notification_center_sources src/UNUserNotificationCenter.m)
+endif ()
+
 add_framework(UserNotifications
 	FAT
 	CURRENT_VERSION
@@ -62,7 +70,7 @@ add_framework(UserNotifications
 		src/UNUserNotificationCenterDelegateService.m
 		src/UNNotificationCategory.m
 		src/UNMutableNotificationCategory.m
-		src/UNUserNotificationCenter.m
+		${notification_center_sources}
 		src/UNUserNotificationServiceConnection.m
 		src/UNNotificationTopic.m
 		src/UNNotificationTopicRequest.m

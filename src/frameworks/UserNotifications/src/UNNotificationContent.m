@@ -21,6 +21,11 @@
 #import <UserNotifications/UNNotificationContent.h>
 #import <UserNotifications/UNMutableNotificationContent.h>
 
+static BOOL equalObjects(id a, id b)
+{
+    return a == b || [a isEqual:b];
+}
+
 @implementation UNNotificationContent
 
 @synthesize attachments = _attachments;
@@ -50,6 +55,13 @@
     self = [super init];
     if (self) {
         _interruptionLevel = UNNotificationInterruptionLevelActive;
+        _body = @"";
+        _categoryIdentifier = @"";
+        _launchImageName = @"";
+        _subtitle = @"";
+        _summaryArgument = @"";
+        _threadIdentifier = @"";
+        _title = @"";
     }
     return self;
 }
@@ -74,7 +86,8 @@
 
 - (id)copyWithZone:(NSZone *)zone
 {
-    UNNotificationContent *copy = [[[self class] allocWithZone:zone] init];
+    // immutable, also for a mutable content
+    UNNotificationContent *copy = [[UNNotificationContent allocWithZone:zone] init];
     copy->_attachments = [self.attachments copyWithZone:zone];
     copy->_badge = [self.badge copyWithZone:zone];
     copy->_body = [self.body copyWithZone:zone];
@@ -159,6 +172,27 @@
         _filterCriteria = [[coder decodeObjectOfClass:[NSString class] forKey:@"filterCriteria"] copy];
     }
     return self;
+}
+
+- (BOOL)isEqual:(id)object
+{
+    if (![object isKindOfClass:[UNNotificationContent class]])
+        return NO;
+    UNNotificationContent *other = object;
+    return equalObjects(_title, other->_title)
+        && equalObjects(_subtitle, other->_subtitle)
+        && equalObjects(_body, other->_body)
+        && equalObjects(_badge, other->_badge)
+        && equalObjects(_sound, other->_sound)
+        && equalObjects(_userInfo, other->_userInfo)
+        && equalObjects(_categoryIdentifier, other->_categoryIdentifier)
+        && equalObjects(_threadIdentifier, other->_threadIdentifier)
+        && _interruptionLevel == other->_interruptionLevel;
+}
+
+- (NSUInteger)hash
+{
+    return [_title hash] ^ [_body hash];
 }
 
 @end

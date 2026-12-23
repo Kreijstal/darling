@@ -31,6 +31,10 @@
 
 + (instancetype)triggerWithTimeInterval:(NSTimeInterval)timeInterval repeats:(BOOL)repeats
 {
+    if (!(timeInterval > 0))
+        [NSException raise:NSInternalInconsistencyException format:@"time interval must be greater than 0"];
+    if (repeats && timeInterval < 60)
+        [NSException raise:NSInternalInconsistencyException format:@"time interval must be at least 60 if repeating"];
     UNTimeIntervalNotificationTrigger *trigger = [[[self alloc] init] autorelease];
     trigger->_timeInterval = timeInterval;
     trigger->_repeats = repeats;
@@ -62,6 +66,19 @@
         _timeInterval = [coder decodeDoubleForKey:@"timeInterval"];
     }
     return self;
+}
+
+- (BOOL)isEqual:(id)object
+{
+    if (![object isKindOfClass:[UNTimeIntervalNotificationTrigger class]])
+        return NO;
+    UNTimeIntervalNotificationTrigger *other = object;
+    return _timeInterval == other->_timeInterval && _repeats == other->_repeats;
+}
+
+- (NSUInteger)hash
+{
+    return (NSUInteger)_timeInterval;
 }
 
 @end

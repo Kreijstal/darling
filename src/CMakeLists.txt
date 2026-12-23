@@ -114,7 +114,7 @@ include_directories("${CMAKE_CURRENT_SOURCE_DIR}/include")
 include(compiler_include)
 GetCompilerInclude(COMPILER_INC_PATH)
 message(STATUS "Compiler include path detected as ${COMPILER_INC_PATH}")
-include_directories(SYSTEM ${COMPILER_INC_PATH})
+
 
 find_package(BISON)
 find_package(FLEX)
@@ -339,6 +339,7 @@ add_subdirectory(startup)
 add_subdirectory(desktop-integration)
 add_subdirectory(appinfo)
 
+include_directories(SYSTEM ${COMPILER_INC_PATH})
 include_directories(${CMAKE_SOURCE_DIR}/basic-headers)
 
 add_subdirectory(external/bootstrap_cmds)
@@ -721,6 +722,16 @@ if (COMPONENT_gui)
 	add_subdirectory(distnoted)
 	add_subdirectory(settingsd)
 	add_subdirectory(locationd)
+	if (DARLING_IOS)
+		add_subdirectory(frontboardd)
+		add_subdirectory(installd)
+		add_subdirectory(usernotificationsd)
+		add_subdirectory(SpringBoard)
+		add_subdirectory(Terminal)
+		add_subdirectory(Settings)
+		add_subdirectory(MobileTimer)
+		add_subdirectory(CydiaSubstrate)
+	endif()
 
 	# /Applications
 	add_subdirectory(external/TextEdit)
@@ -773,6 +784,7 @@ endif()
 #add_subdirectory(external/glut)
 
 darling_add_unit(wrap-elf native)
+
 
 # has its own component checks
 darling_add_unit(vim external/vim)

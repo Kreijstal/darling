@@ -20,6 +20,11 @@
 
 #import <UserNotifications/UNCalendarNotificationTrigger.h>
 
+static BOOL equalObjects(id a, id b)
+{
+    return a == b || [a isEqual:b];
+}
+
 @implementation UNCalendarNotificationTrigger
 
 @synthesize dateComponents = _dateComponents;
@@ -74,6 +79,19 @@
         }
     }
     return self;
+}
+
+- (BOOL)isEqual:(id)object
+{
+    if (![object isKindOfClass:[UNCalendarNotificationTrigger class]])
+        return NO;
+    UNCalendarNotificationTrigger *other = object;
+    return equalObjects(_dateComponents, other->_dateComponents) && _repeats == other->_repeats;
+}
+
+- (NSUInteger)hash
+{
+    return [_dateComponents hash];
 }
 
 @end

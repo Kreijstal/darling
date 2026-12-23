@@ -8,6 +8,18 @@ execute_process(COMMAND uname -m OUTPUT_VARIABLE _HOST_ARCH OUTPUT_STRIP_TRAILIN
 
 # The target defaults to the host. A toolchain file or -DCMAKE_SYSTEM_PROCESSOR
 # may choose another one, which makes this a cross build.
+# A toolchain file is only read by the first project() call, so peek at the
+# processor it selects.
+if (NOT DEFINED CMAKE_SYSTEM_PROCESSOR AND DEFINED CMAKE_TOOLCHAIN_FILE)
+	function(_darling_toolchain_processor out)
+		include("${CMAKE_TOOLCHAIN_FILE}" OPTIONAL)
+		set(${out} "${CMAKE_SYSTEM_PROCESSOR}" PARENT_SCOPE)
+	endfunction()
+	_darling_toolchain_processor(_TOOLCHAIN_PROCESSOR)
+	if (_TOOLCHAIN_PROCESSOR)
+		set(CMAKE_SYSTEM_PROCESSOR "${_TOOLCHAIN_PROCESSOR}")
+	endif()
+endif()
 if (NOT DEFINED CMAKE_SYSTEM_PROCESSOR)
 	if (_HOST_ARCH MATCHES "aarch64|arm64")
 		SET(CMAKE_SYSTEM_PROCESSOR "aarch64")
@@ -276,6 +288,14 @@ option(DARLING_BUILD_MACHO
 	"Build the Mach-O part of Darling; OFF builds only the parts that run on Linux (install component core_native)" ON)
 option(DARLING_SKIP_EMPTY_SLICES
 	"Skip, instead of failing on, the libraries none of whose slices is in DARLING_ARCHS (for a build of some slices only)" OFF)
+# UIKit has two implementations that install to the same place. src/frameworks/UIKit is the one Mac Catalyst programs
+# use, on AppKit's views; src/frameworks/UIKit/ios draws iPhone and iPad applications. Those are arm64 only.
+if ("arm64" IN_LIST DARLING_ARCHS)
+	set(_DARLING_IOS_DEFAULT ON)
+else()
+	set(_DARLING_IOS_DEFAULT OFF)
+endif()
+option(DARLING_IOS "Build what iPhone and iPad applications need: their UIKit, the frameworks on it and the home screen" ${_DARLING_IOS_DEFAULT})
 option(DEBIAN_PACKAGING "Packaging for Debian" OFF)
 option(ENABLE_TESTS "Install in-prefix unit tests" OFF)
 option(REGENERATE_SDK "Regenerate Header Files For Open Source SDK" OFF)

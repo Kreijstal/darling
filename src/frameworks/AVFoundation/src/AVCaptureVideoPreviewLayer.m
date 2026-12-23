@@ -89,6 +89,7 @@ static CGImageRef createPreviewImageFromPixelBuffer(CVPixelBufferRef buffer)
 	return image;
 }
 
+// Draws nothing: there are no frames to show.
 @implementation AVCaptureVideoPreviewLayer
 
 + (instancetype)layerWithSession:(AVCaptureSession *)session

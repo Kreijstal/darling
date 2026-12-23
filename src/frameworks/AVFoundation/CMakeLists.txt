@@ -29,6 +29,7 @@ add_framework(AVFoundation
 
     SOURCES
         src/AVFoundation.m
+        src/AVFoundationConstants.m
         src/AVPlayerLayerIntermediateLayer.m
         src/AVPlayerLayerInternal.m
         src/AVPlayerLayer.m
@@ -246,6 +247,8 @@ add_framework(AVFoundation
         src/AVContentKeySession.m
         src/AVMetadataObjectInternal.m
         src/AVMetadataObject.m
+        src/AVMetadataMachineReadableCodeObject.m
+        src/AVCaptureMetadataOutput.m
         src/AVMetadataFaceObjectInternal.m
         src/AVMetadataFaceObject.m
         src/AVDispatchGroup.m

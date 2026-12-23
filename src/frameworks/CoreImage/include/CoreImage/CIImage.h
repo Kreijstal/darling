@@ -65,6 +65,22 @@ extern const CIFormat kCIFormatRGBAf;
 
 @end
 
+// The options are ignored.
+@interface CIImage (CVImageBuffers)
++ (CIImage *) imageWithCVPixelBuffer: (CVPixelBufferRef) pixelBuffer options: (NSDictionary *) options;
++ (CIImage *) imageWithCVImageBuffer: (CVImageBufferRef) imageBuffer;
++ (CIImage *) imageWithCVImageBuffer: (CVImageBufferRef) imageBuffer options: (NSDictionary *) options;
+- (instancetype) initWithCVPixelBuffer: (CVPixelBufferRef) pixelBuffer options: (NSDictionary *) options;
+- (instancetype) initWithCVImageBuffer: (CVImageBufferRef) imageBuffer;
+- (instancetype) initWithCVImageBuffer: (CVImageBufferRef) imageBuffer options: (NSDictionary *) options;
+@end
+
+// The transform that shows an image stored in the EXIF orientation upright, its result's origin at zero.
+@interface CIImage (OrientationTransforms)
+- (CGAffineTransform) imageTransformForOrientation: (int) orientation;
+- (CGAffineTransform) imageTransformForCGOrientation: (CGImagePropertyOrientation) orientation;
+@end
+
 // Values: black-box observation on macOS 26.1 (Build 25B78). A program printed each constant that the
 // public CoreImage SDK headers export. No Apple binary or private source was read.
 extern const CIFormat kCIFormatA16;
