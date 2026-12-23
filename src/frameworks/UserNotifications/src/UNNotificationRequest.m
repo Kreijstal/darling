@@ -20,6 +20,11 @@
 
 #import <UserNotifications/UNNotificationRequest.h>
 
+static BOOL equalObjects(id a, id b)
+{
+    return a == b || [a isEqual:b];
+}
+
 @implementation UNNotificationRequest
 
 @synthesize identifier = _identifier;
@@ -75,6 +80,21 @@
         _trigger = [[coder decodeObjectOfClass:[UNNotificationTrigger class] forKey:@"trigger"] copy];
     }
     return self;
+}
+
+- (BOOL)isEqual:(id)object
+{
+    if (![object isKindOfClass:[UNNotificationRequest class]])
+        return NO;
+    UNNotificationRequest *other = object;
+    return equalObjects(_identifier, other->_identifier)
+        && equalObjects(_content, other->_content)
+        && equalObjects(_trigger, other->_trigger);
+}
+
+- (NSUInteger)hash
+{
+    return [_identifier hash];
 }
 
 @end

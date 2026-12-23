@@ -24,6 +24,7 @@
 
 @class CIImage;
 typedef int CIFormat;
+@class EAGLContext;
 
 extern NSString *const kCIContextOutputPremultiplied;
 
@@ -52,6 +53,26 @@ extern NSString *const kCIContextOutputPremultiplied;
 - (NSData *) JPEGRepresentationOfImage: (CIImage *) image colorSpace: (CGColorSpaceRef) colorSpace options: (NSDictionary *) options;
 - (NSData *) HEIFRepresentationOfImage: (CIImage *) image format: (CIFormat) format colorSpace: (CGColorSpaceRef) colorSpace options: (NSDictionary *) options;
 
+@end
+
+@interface CIContext (Rendering)
++ (CIContext *) context;
++ (CIContext *) contextWithCGContext: (CGContextRef) cgContext options: (NSDictionary *) options;
++ (CIContext *) contextWithEAGLContext: (EAGLContext *) eaglContext;
++ (CIContext *) contextWithEAGLContext: (EAGLContext *) eaglContext options: (NSDictionary *) options;
+// Only a context made with a CGContext draws.
+- (void) drawImage: (CIImage *) image atPoint: (CGPoint) atPoint fromRect: (CGRect) fromRect;
+- (void) drawImage: (CIImage *) image inRect: (CGRect) inRect fromRect: (CGRect) fromRect;
+- (void) render: (CIImage *) image
+       toBitmap: (void *) data
+       rowBytes: (ptrdiff_t) rowBytes
+         bounds: (CGRect) bounds
+         format: (CIFormat) format
+     colorSpace: (CGColorSpaceRef) colorSpace;
+- (void) render: (CIImage *) image
+toCVPixelBuffer: (CVPixelBufferRef) buffer
+         bounds: (CGRect) bounds
+     colorSpace: (CGColorSpaceRef) colorSpace;
 @end
 
 // Values: black-box observation on macOS 26.1 (Build 25B78). A program printed each constant that the

@@ -148,3 +148,7 @@ add_framework(SpriteKit
         Foundation
         AppKit
 )
+
+if (TARGET_ARM64)
+	add_subdirectory(ios)
+endif()

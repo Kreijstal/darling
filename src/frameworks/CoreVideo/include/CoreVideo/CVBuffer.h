@@ -9,12 +9,12 @@ __BEGIN_DECLS
 
 typedef struct CV_BRIDGED_TYPE(id) __CVBuffer* CVBufferRef;
 
-extern const CFStringRef kCVBufferPropagatedAttachmentsKey;
-
 typedef CF_ENUM(uint32_t, CVAttachmentMode) {
 	kCVAttachmentMode_ShouldNotPropagate = 0,
 	kCVAttachmentMode_ShouldPropagate    = 1
 };
+
+extern const CFStringRef kCVBufferPropagatedAttachmentsKey;
 
 CV_EXPORT CVBufferRef CVBufferRetain(CVBufferRef buffer);
 CV_EXPORT void CVBufferRelease(CVBufferRef buffer);
@@ -23,6 +23,7 @@ CV_EXPORT void CVBufferSetAttachment(CVBufferRef buffer, CFStringRef key, CFType
 CV_EXPORT CFTypeRef CVBufferGetAttachment(CVBufferRef buffer, CFStringRef key, CVAttachmentMode *attachmentMode);
 CV_EXPORT Boolean CVBufferHasAttachment(CVBufferRef buffer, CFStringRef key);
 CV_EXPORT CFTypeRef CVBufferCopyAttachment(CVBufferRef buffer, CFStringRef key, CVAttachmentMode *attachmentMode);
+CV_EXPORT Boolean CVBufferHasAttachment(CVBufferRef buffer, CFStringRef key);
 CV_EXPORT void CVBufferRemoveAttachment(CVBufferRef buffer, CFStringRef key);
 CV_EXPORT void CVBufferRemoveAllAttachments(CVBufferRef buffer);
 CV_EXPORT CFDictionaryRef CVBufferGetAttachments(CVBufferRef buffer, CVAttachmentMode attachmentMode);

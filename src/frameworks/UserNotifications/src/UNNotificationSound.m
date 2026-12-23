@@ -20,6 +20,11 @@
 
 #import <UserNotifications/UNNotificationSound.h>
 
+static BOOL equalObjects(id a, id b)
+{
+    return a == b || [a isEqual:b];
+}
+
 @implementation UNNotificationSound
 
 @synthesize soundName = _soundName;
@@ -100,6 +105,19 @@
         _critical = [coder decodeBoolForKey:@"critical"];
     }
     return self;
+}
+
+- (BOOL)isEqual:(id)object
+{
+    if (![object isKindOfClass:[UNNotificationSound class]])
+        return NO;
+    UNNotificationSound *other = object;
+    return equalObjects(_soundName, other->_soundName) && _critical == other->_critical && _audioVolume == other->_audioVolume;
+}
+
+- (NSUInteger)hash
+{
+    return [_soundName hash] ^ _critical;
 }
 
 @end

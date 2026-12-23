@@ -18,47 +18,107 @@
 */
 
 #import <IconServices/ISImageDescriptor.h>
-#import <darling-stub-forwarding.h>
 
 @implementation ISImageDescriptor
 
-+ (BOOL)supportsSecureCoding
+@synthesize size = _size;
+@synthesize scale = _scale;
+@synthesize shape = _shape;
+@synthesize appearance = _appearance;
+@synthesize appearanceVariant = _appearanceVariant;
+@synthesize specialIconOptions = _specialIconOptions;
+@synthesize variantOptions = _variantOptions;
+@synthesize drawBorder = _drawBorder;
+@synthesize ignoreCache = _ignoreCache;
+@synthesize tintColor = _tintColor;
+
+/* The named descriptors iOS apps ask for, by their size in points. */
++ (instancetype)imageDescriptorNamed:(NSString *)name
 {
-    return YES;
+	static NSDictionary *sizes;
+	if (sizes == nil)
+		sizes = [@{
+			@"com.apple.IconServices.ImageDescriptor.HomeScreen": @60,
+			@"com.apple.IconServices.ImageDescriptor.HomeScreenLarge": @76,
+			@"com.apple.IconServices.ImageDescriptor.Spotlight": @40,
+			@"com.apple.IconServices.ImageDescriptor.TableUIIcon": @29,
+			@"com.apple.IconServices.ImageDescriptor.Notification": @20,
+			@"com.apple.IconServices.ImageDescriptor.MessagesUIIcon": @60,
+		} retain];
+	CGFloat points = [[sizes objectForKey:name] doubleValue];
+	if (points <= 0)
+		points = 60;
+	return [[[self alloc] initWithSize:CGSizeMake(points, points) scale:1] autorelease];
 }
 
-- (instancetype)initWithCoder:(NSCoder *)coder
+- (instancetype)initWithSize:(CGSize)size scale:(CGFloat)scale
 {
-    return [super init];
+	self = [super init];
+	if (self != nil) {
+		_size = size;
+		_scale = scale;
+	}
+	return self;
 }
 
-- (void)encodeWithCoder:(NSCoder *)coder
+- (instancetype)init
 {
+	return [self initWithSize:CGSizeMake(60, 60) scale:1];
+}
+
+- (void)dealloc
+{
+	[_tintColor release];
+	[super dealloc];
 }
 
 - (id)copyWithZone:(NSZone *)zone
 {
-    return [self retain];
+	ISImageDescriptor *copy = [[[self class] alloc] initWithSize:_size scale:_scale];
+	copy.shape = _shape;
+	copy.appearance = _appearance;
+	copy.appearanceVariant = _appearanceVariant;
+	copy.specialIconOptions = _specialIconOptions;
+	copy.variantOptions = _variantOptions;
+	copy.drawBorder = _drawBorder;
+	copy.ignoreCache = _ignoreCache;
+	copy.tintColor = _tintColor;
+	return copy;
 }
 
-- (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector
++ (BOOL)supportsSecureCoding
 {
-    return [super methodSignatureForSelector: aSelector] ?: DarlingStubMethodSignature(aSelector);
+	return YES;
 }
 
-- (void)forwardInvocation:(NSInvocation *)anInvocation
+- (void)encodeWithCoder:(NSCoder *)coder
 {
-    DarlingStubForwardInvocation(self, anInvocation);
+	[coder encodeDouble:_size.width forKey:@"width"];
+	[coder encodeDouble:_size.height forKey:@"height"];
+	[coder encodeDouble:_scale forKey:@"scale"];
+	[coder encodeInteger:_shape forKey:@"shape"];
+	[coder encodeInteger:_appearance forKey:@"appearance"];
+	[coder encodeInteger:_appearanceVariant forKey:@"appearanceVariant"];
+	[coder encodeInteger:_specialIconOptions forKey:@"specialIconOptions"];
+	[coder encodeInteger:_variantOptions forKey:@"variantOptions"];
+	[coder encodeBool:_drawBorder forKey:@"drawBorder"];
+	[coder encodeBool:_ignoreCache forKey:@"ignoreCache"];
 }
 
-+ (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector
+- (instancetype)initWithCoder:(NSCoder *)coder
 {
-    return [super methodSignatureForSelector: aSelector] ?: DarlingStubMethodSignature(aSelector);
-}
-
-+ (void)forwardInvocation:(NSInvocation *)anInvocation
-{
-    DarlingStubForwardInvocation(self, anInvocation);
+	self = [self initWithSize:CGSizeMake([coder decodeDoubleForKey:@"width"], [coder decodeDoubleForKey:@"height"])
+	                    scale:[coder decodeDoubleForKey:@"scale"]];
+	if (self != nil) {
+		_shape = [coder decodeIntegerForKey:@"shape"];
+		_appearance = [coder decodeIntegerForKey:@"appearance"];
+		_appearanceVariant = [coder decodeIntegerForKey:@"appearanceVariant"];
+		_specialIconOptions = [coder decodeIntegerForKey:@"specialIconOptions"];
+		_variantOptions = [coder decodeIntegerForKey:@"variantOptions"];
+		_drawBorder = [coder decodeBoolForKey:@"drawBorder"];
+		_ignoreCache = [coder decodeBoolForKey:@"ignoreCache"];
+	}
+	return self;
 }
 
 @end

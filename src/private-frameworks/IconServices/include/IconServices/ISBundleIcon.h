@@ -18,18 +18,32 @@
 */
 
 #import <IconServices/ISConcreteIcon.h>
+#import <CoreGraphics/CoreGraphics.h>
+
+@class ISImageDescriptor, IFImage;
 
 @interface ISBundleIcon : ISConcreteIcon <NSCopying> {
 @private
 	NSURL *_url;
 	NSString *_type;
+	NSString *_tag;
+	NSString *_tagClass;
 }
 
 @property (readonly, copy) NSURL *url;
 @property (readonly, copy) NSString *type;
+@property (readonly, copy) NSString *tag;
+@property (readonly, copy) NSString *tagClass;
 
 - (instancetype)initWithBundleURL:(NSURL *)url type:(NSString *)type;
 - (instancetype)initWithBundleURL:(NSURL *)url;
+- (instancetype)initWithBundleURL:(NSURL *)url fileExtension:(NSString *)extension;
+- (instancetype)initWithBundleURL:(NSURL *)url type:(NSString *)type tag:(NSString *)tag tagClass:(NSString *)tagClass;
 - (NSURL *)URL;
+
+/* The image drawn for descriptor, from the image files the bundle's Info.plist names, or nil when it
+   has no icon file IconServices can read. */
+- (IFImage *)imageForImageDescriptor:(ISImageDescriptor *)descriptor;
+- (CGImageRef)CGImageForImageDescriptor:(ISImageDescriptor *)descriptor;
 
 @end

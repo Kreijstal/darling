@@ -18,28 +18,39 @@
 */
 
 #import <StoreKit/SKProductsRequest.h>
-#import <darling-stub-forwarding.h>
+#import <StoreKit/SKProductsResponse.h>
 
-@implementation SKProductsRequest
+@interface SKRequest (Private)
+- (void)_respond;
+@end
 
-- (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector
-{
-    return [super methodSignatureForSelector: aSelector] ?: DarlingStubMethodSignature(aSelector);
+// The App Store knows no products here, so every identifier comes back invalid; apps treat
+// that like products that are not (yet) on sale.
+@implementation SKProductsRequest {
+    NSSet *_productIdentifiers;
 }
 
-- (void)forwardInvocation:(NSInvocation *)anInvocation
+@dynamic delegate;
+
+- (instancetype)initWithProductIdentifiers:(NSSet *)productIdentifiers
 {
-    DarlingStubForwardInvocation(self, anInvocation);
+    if ((self = [super init]) != nil)
+        _productIdentifiers = [productIdentifiers copy];
+    return self;
 }
 
-+ (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector
+- (void)dealloc
 {
-    return [super methodSignatureForSelector: aSelector] ?: DarlingStubMethodSignature(aSelector);
+    [_productIdentifiers release];
+    [super dealloc];
 }
 
-+ (void)forwardInvocation:(NSInvocation *)anInvocation
+- (void)_respond
 {
-    DarlingStubForwardInvocation(self, anInvocation);
+    SKProductsResponse *response = [[SKProductsResponse alloc] _initWithProducts:@[] invalidProductIdentifiers:[_productIdentifiers allObjects] ?: @[]];
+    [[self delegate] productsRequest:self didReceiveResponse:response];
+    [response release];
+    [super _respond];
 }
 
 @end

@@ -24,6 +24,7 @@ along with Darling.  If not, see <http://www.gnu.org/licenses/>.
 #include <CoreAudio/AudioHardware.h>
 #include <atomic>
 #include <memory>
+#include <atomic>
 #include <stdint.h>
 #include <vector>
 

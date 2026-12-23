@@ -1,7 +1,7 @@
 /*
  This file is part of Darling.
 
- Copyright (C) 2026 Lubos Dolezel
+ Copyright (C) 2026 Darling Developers
 
  Darling is free software: you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
@@ -20,18 +20,10 @@
 #ifndef _CMTIMERANGE_H_
 #define _CMTIMERANGE_H_
 
+#include <CoreMedia/CMBase.h>
 #include <CoreMedia/CMTime.h>
-#include <stdbool.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-#pragma pack(push, 4)
-
-// The half-open interval [start, start + duration).
-typedef struct
-{
+typedef struct {
 	CMTime start;
 	CMTime duration;
 }

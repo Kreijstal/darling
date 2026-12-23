@@ -12,6 +12,9 @@
 #include <sys/mman.h>
 #include <errno.h>
 #include <string.h>
+#if defined(__aarch64__) || defined(__arm64__)
+uintptr_t __darling_arm64_tsd_slot_offset(void);
+#endif
 
 #include "loader.h"
 #include "exec_policy.h"

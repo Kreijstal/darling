@@ -22,6 +22,7 @@
 #import "camera/DarlingCameraBackend.h"
 #import <objc/runtime.h>
 #import <darling-stub-forwarding.h>
+#import <AVFoundation/AVCaptureDevice.h>
 
 @implementation AVCaptureDeviceInput
 
@@ -35,6 +36,14 @@
 		return nil;
 	}
 	return [AVCaptureDeviceInput darling_inputWithDevice: device];
+}
+
+/* iOS's initializer, over the same state as the factory: the device and its ports. */
+- (instancetype)initWithDevice:(AVCaptureDevice *)device error:(NSError **)outError
+{
+	AVCaptureDeviceInput *input = [AVCaptureDeviceInput deviceInputWithDevice: device error: outError];
+	[self release];
+	return [input retain];
 }
 
 - (AVCaptureDevice *)device

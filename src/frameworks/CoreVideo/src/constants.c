@@ -54,6 +54,7 @@ const CFStringRef kCVImageBufferMasteringDisplayColorVolumeKey = CFSTR("Masterin
 const CFStringRef kCVPixelBufferPoolAllocationThresholdKey = CFSTR("BufferPoolAllocationThreshold");
 
 const CFStringRef kCVPixelBufferOpenGLCompatibilityKey = CFSTR("OpenGLCompatibility");
+const CFStringRef kCVPixelBufferOpenGLESCompatibilityKey = CFSTR("OpenGLESCompatibility");
 const CFStringRef kCVPixelBufferPixelFormatTypeKey = CFSTR("PixelFormatType");
 const CFStringRef kCVPixelBufferCGBitmapContextCompatibilityKey = CFSTR("CGBitmapContextCompatibility");
 const CFStringRef kCVPixelBufferCGImageCompatibilityKey = CFSTR("CGImageCompatibility");
@@ -76,6 +77,8 @@ const CFStringRef kCVPixelFormatComponentRange_FullRange = CFSTR("FullRange");
 const CFStringRef kCVPixelFormatComponentRange_WideRange = CFSTR("WideRange");
 #if !defined(__ppc__)
 const CFStringRef kCVPixelBufferIOSurfaceOpenGLTextureCompatibilityKey = CFSTR("IOSurfaceOpenGLTextureCompatibility");
+const CFStringRef kCVPixelBufferIOSurfaceOpenGLESTextureCompatibilityKey = CFSTR("IOSurfaceOpenGLESTextureCompatibility");
+const CFStringRef kCVPixelBufferIOSurfaceOpenGLESFBOCompatibilityKey = CFSTR("IOSurfaceOpenGLESFBOCompatibility");
 const CFStringRef kCVOpenGLESTextureCacheMaximumTextureAgeKey = CFSTR("MaximumTextureAge");
 #endif
 const CFStringRef kCVPixelBufferPoolMaximumBufferAgeKey = CFSTR("MaximumBufferAge");

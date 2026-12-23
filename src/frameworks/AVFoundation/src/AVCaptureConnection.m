@@ -24,6 +24,15 @@
 
 @implementation AVCaptureConnection
 
+@synthesize videoOrientation = _videoOrientation;
+
+- (instancetype)init
+{
+	if ((self = [super init]))
+		_videoOrientation = AVCaptureVideoOrientationPortrait;
+	return self;
+}
+
 - (BOOL)isEnabled
 {
 	id value = objc_getAssociatedObject(self, &kDarlingCameraEnabledKey);
@@ -45,6 +54,17 @@
 			[ports addObject: port];
 	}
 	return ports;
+}
+
+/* iOS's: a connection is active when it is enabled and feeds a running session. */
+- (BOOL)isActive
+{
+	return [self isEnabled];
+}
+
+- (BOOL)isVideoOrientationSupported
+{
+	return YES;
 }
 
 - (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector {

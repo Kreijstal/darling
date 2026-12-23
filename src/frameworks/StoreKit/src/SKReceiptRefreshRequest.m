@@ -18,28 +18,32 @@
 */
 
 #import <StoreKit/SKReceiptRefreshRequest.h>
-#import <darling-stub-forwarding.h>
 
+@interface SKRequest (Private)
+- (void)_failWithCode:(NSInteger)code description:(NSString *)description;
+@end
+
+// No App Store to fetch a receipt from: the request fails as it does offline (SKErrorUnknown).
 @implementation SKReceiptRefreshRequest
 
-- (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector
+@synthesize receiptProperties = _receiptProperties;
+
+- (instancetype)initWithReceiptProperties:(NSDictionary *)properties
 {
-    return [super methodSignatureForSelector: aSelector] ?: DarlingStubMethodSignature(aSelector);
+    if ((self = [super init]) != nil)
+        _receiptProperties = [properties copy];
+    return self;
 }
 
-- (void)forwardInvocation:(NSInvocation *)anInvocation
+- (void)dealloc
 {
-    DarlingStubForwardInvocation(self, anInvocation);
+    [_receiptProperties release];
+    [super dealloc];
 }
 
-+ (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector
+- (void)_respond
 {
-    return [super methodSignatureForSelector: aSelector] ?: DarlingStubMethodSignature(aSelector);
-}
-
-+ (void)forwardInvocation:(NSInvocation *)anInvocation
-{
-    DarlingStubForwardInvocation(self, anInvocation);
+    [self _failWithCode:0 description:@"Cannot connect to the App Store."];
 }
 
 @end
