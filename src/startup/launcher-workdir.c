@@ -103,7 +103,8 @@ int launcherOpenWorkdir(const char* prefix, uid_t uid, int* parentFd, int* workF
 // bind mount of a directory of the same filesystem has the same st_dev, but its own mount id.
 static uint64_t mountOf(int fd)
 {
-#ifdef STATX_MNT_ID
+// Bionic has statx() from API level 30 on, and Android's filter refuses the call before that.
+#if defined(STATX_MNT_ID) && (!defined(__ANDROID__) || __ANDROID_API__ >= 30)
 	struct statx stx;
 
 	if (statx(fd, "", AT_EMPTY_PATH, STATX_MNT_ID, &stx) == 0 && (stx.stx_mask & STATX_MNT_ID))

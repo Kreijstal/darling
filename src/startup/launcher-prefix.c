@@ -154,6 +154,12 @@ enum launcher_socket_wait launcherWaitForServerSocket(const char* path, pid_t se
 	{
 		if (faccessat(AT_FDCWD, path, F_OK, AT_EACCESS) == 0)
 			return LAUNCHER_SOCKET_READY;
+#if defined(__ANDROID__)
+		// Bionic refuses AT_EACCESS. stat() looks the path up with the effective ids too.
+		struct stat st;
+		if (errno == EINVAL && stat(path, &st) == 0)
+			return LAUNCHER_SOCKET_READY;
+#endif
 		pid_t reaped;
 		do
 			reaped = waitpid(server, status, WNOHANG);

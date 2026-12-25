@@ -43,6 +43,10 @@ endif()
 
 add_subdirectory(host-heif)
 
+if (ANDROID)
+	list(APPEND mldr_sources ${CMAKE_SOURCE_DIR}/src/startup/android-memfd.c)
+endif()
+
 add_executable(mldr ${mldr_sources})
 set_source_files_properties(tsd_rewrite.c PROPERTIES COMPILE_OPTIONS "-O2")
 

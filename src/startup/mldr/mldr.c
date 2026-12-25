@@ -59,6 +59,7 @@ along with Darling.  If not, see <http://www.gnu.org/licenses/>.
 #include "exec_target.h"
 #include "emu/emu_external.h"
 #include "exec_policy.h"
+#include "../android-syscalls.h"
 #include <sys/resource.h>
 #include <sys/prctl.h>
 #include <sys/personality.h>
@@ -227,6 +228,8 @@ int main(int argc, char** argv, char** envp)
 	const char* exec_path_env;
 	const char* external_guest;
 	cpu_type_t forced_arch;
+
+	darlingAnswerRefusedSyscalls();
 
 	mldr_load_results.kernfd = -1;
 	mldr_load_results.argc = argc;

@@ -56,6 +56,7 @@ along with Darling.  If not, see <http://www.gnu.org/licenses/>.
 #include "launcher-locale.h"
 #include "launcher-marker.h"
 #include "launcher-access.h"
+#include "android-syscalls.h"
 #include "launcher-mode.h"
 #include "launcher-openargs.h"
 #include "launcher-path.h"
@@ -356,6 +357,8 @@ static int statusCommand(int argc, char** argv);
 int main(int argc, char ** argv)
 {
 	pid_t pidInit;
+
+	darlingAnswerRefusedSyscalls();
 
 	if (argc <= 1)
 	{
