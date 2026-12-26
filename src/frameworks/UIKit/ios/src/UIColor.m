@@ -111,6 +111,13 @@
 	return [self initWithRed:white green:white blue:white alpha:alpha];
 }
 
+- (instancetype)initWithHue:(CGFloat)hue saturation:(CGFloat)saturation brightness:(CGFloat)brightness alpha:(CGFloat)alpha
+{
+	NSColor *color = [[NSColor colorWithCalibratedHue:hue saturation:saturation brightness:brightness alpha:alpha]
+		colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+	return [self initWithRed:[color redComponent] green:[color greenComponent] blue:[color blueComponent] alpha:alpha];
+}
+
 /* A nib's color: a named system color or pattern, else its components. */
 - (instancetype)initWithCoder:(NSCoder *)coder
 {

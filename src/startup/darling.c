@@ -222,7 +222,7 @@ static int findOrphanedInit(pid_t* orphan)
 {
 	int scan = launcherFindOrphanedInit("/proc", prefix, g_originalUid, g_mldrPath, orphan);
 
-	if (scan == 0 && g_hostMldrPath[0] != '\0')
+	if ((scan == 0 || (scan < 0 && errno == ENOENT)) && g_hostMldrPath[0] != '\0')
 		scan = launcherFindOrphanedInit("/proc", prefix, g_originalUid, g_hostMldrPath, orphan);
 	return scan;
 }

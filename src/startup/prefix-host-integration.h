@@ -582,6 +582,10 @@ static void ensureShSymlink(const char* prefixPath)
 
 static void ensureSystemVolumesDataSymlink(const char* prefixPath)
 {
+	char systemDir[4096];
+	snprintf(systemDir, sizeof(systemDir), "%s/System", prefixPath);
+	createDir(systemDir);
+
 	char volumesDir[4096];
 	snprintf(volumesDir, sizeof(volumesDir), "%s/System/Volumes", prefixPath);
 	createDir(volumesDir);
