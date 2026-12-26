@@ -64,6 +64,24 @@ static Class <WKWebViewBackend> gBackendClass;
     gBackendClass = backendClass;
 }
 
++ (BOOL)handlesURLScheme:(NSString *)urlScheme {
+    if (!urlScheme) {
+        return NO;
+    }
+    NSString *lower = [urlScheme lowercaseString];
+    return [lower isEqualToString:@"http"] ||
+           [lower isEqualToString:@"https"] ||
+           [lower isEqualToString:@"file"] ||
+           [lower isEqualToString:@"about"] ||
+           [lower isEqualToString:@"data"] ||
+           [lower isEqualToString:@"blob"] ||
+           [lower isEqualToString:@"javascript"] ||
+           [lower isEqualToString:@"ftp"] ||
+           [lower isEqualToString:@"ws"] ||
+           [lower isEqualToString:@"wss"] ||
+           [lower isEqualToString:@"applewebdata"];
+}
+
 - (instancetype)initWithFrame:(NSRect)frame configuration:(WKWebViewConfiguration *)configuration {
     if ((self = [super initWithFrame:frame])) {
         [self _setUpWithConfiguration:configuration];

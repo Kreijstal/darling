@@ -23,6 +23,11 @@
 // The new implementation is 64-bit only, like WebKit2 on macOS; the 32-bit slice keeps the stub.
 #if __LP64__
 
+@interface WKPreferences ()
+@property (nonatomic) BOOL allowFileAccessFromFileURLs;
+@property (nonatomic) BOOL allowUniversalAccessFromFileURLs;
+@end
+
 @implementation WKPreferences
 
 @synthesize minimumFontSize = _minimumFontSize;
@@ -33,6 +38,8 @@
 @synthesize siteSpecificQuirksModeEnabled = _siteSpecificQuirksModeEnabled;
 @synthesize textInteractionEnabled = _textInteractionEnabled;
 @synthesize elementFullscreenEnabled = _elementFullscreenEnabled;
+@synthesize allowFileAccessFromFileURLs = _allowFileAccessFromFileURLs;
+@synthesize allowUniversalAccessFromFileURLs = _allowUniversalAccessFromFileURLs;
 
 - (instancetype)init {
     if ((self = [super init])) {

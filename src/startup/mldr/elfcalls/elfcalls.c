@@ -4,12 +4,26 @@
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/stat.h>
 static const char* _darling_get_shm_dir(void) {
-	// A host directory: TMPDIR may be the guest's.
+	// A host directory: TMPDIR may be the guest's (e.g. /private/tmp).
 	const char* dir = getenv("DARLING_SHM_DIR");
-	if (dir && dir[0]) return dir;
+	if (dir && dir[0]) {
+		if (access(dir, W_OK) != 0)
+			mkdir(dir, 0700);
+		if (access(dir, W_OK) == 0)
+			return dir;
+	}
 	const char* tmp = getenv("TMPDIR");
-	if (tmp && tmp[0]) return tmp;
+	if (tmp && tmp[0] && access(tmp, W_OK) == 0) return tmp;
+	const char* dprefix = getenv("DARLING_PREFIX");
+	if (!dprefix || !dprefix[0]) dprefix = getenv("DPREFIX");
+	if (dprefix && dprefix[0]) {
+		static char pbuf[PATH_MAX];
+		snprintf(pbuf, sizeof(pbuf), "%s/private/tmp", dprefix);
+		if (access(pbuf, W_OK) == 0)
+			return pbuf;
+	}
 	const char* pfx = getenv("TERMUX_PREFIX");
 	if (!pfx || !pfx[0]) pfx = getenv("PREFIX");
 #ifdef TERMUX_PREFIX
