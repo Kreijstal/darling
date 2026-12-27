@@ -1930,6 +1930,7 @@ public protocol Layout : Animatable {
   func placeSubviews(in bounds: CoreFoundation.CGRect, proposal: ProposedViewSize, subviews: Self.Subviews, cache: inout Self.Cache)
   func explicitAlignment(of guide: HorizontalAlignment, in bounds: CoreFoundation.CGRect, proposal: ProposedViewSize, subviews: Self.Subviews, cache: inout Self.Cache) -> CoreFoundation.CGFloat?
   func explicitAlignment(of guide: VerticalAlignment, in bounds: CoreFoundation.CGRect, proposal: ProposedViewSize, subviews: Self.Subviews, cache: inout Self.Cache) -> CoreFoundation.CGFloat?
+  static func _makeLayoutView(root: _GraphValue<Self>, inputs: _ViewInputs, body: (_Graph, _ViewInputs) -> _ViewListOutputs) -> _ViewOutputs
 }
 @available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, *)
 extension Layout {

@@ -12,17 +12,23 @@ import UIKit
   private var options: UIHostingControllerSizingOptions = []
   private var safeAreaDisabled = false
   private var _safeAreaRegions: SafeAreaRegions = .all
+  private var inheritedEnvironment: EnvironmentValues?
+  private var inheritedObjects: [ObjectIdentifier: AnyObject] = [:]
 
   @preconcurrency @MainActor @objc override dynamic open var keyCommands: [UIKit.UIKeyCommand]? {
     @objc get { nil }
   }
   @preconcurrency @MainActor public init(rootView: Content) {
     content = rootView
+    inheritedEnvironment = EnvironmentScope.environment
+    inheritedObjects = EnvironmentScope.objects
     super.init(nibName: nil, bundle: nil)
     connectGraph()
   }
   @preconcurrency @MainActor public init?(coder aDecoder: Foundation.NSCoder, rootView: Content) {
     content = rootView
+    inheritedEnvironment = EnvironmentScope.environment
+    inheritedObjects = EnvironmentScope.objects
     super.init(coder: aDecoder)
     connectGraph()
   }
@@ -34,8 +40,14 @@ import UIKit
     graph.render = { [weak self] in
       guard let self = self else { return _SceneOutputs(text: "") }
       var inputs = _ViewInputs(graph: graph)
+      if let env = self.inheritedEnvironment {
+        inputs.environment = env
+      }
+      inputs.objects = self.inheritedObjects
       inputs.environment.scenePhase = graph.phase
-      let output = Content._makeView(view: _GraphValue(value: self.content), inputs: inputs.child("hosted"))
+      let output = EnvironmentScope.withValues(inputs.environment, objects: inputs.objects) {
+        Content._makeView(view: _GraphValue(value: self.content), inputs: inputs.child("hosted"))
+      }
       return _SceneOutputs(text: output.text, accessibility: output.accessibility, node: output.renderedNode)
     }
     graph.refresh = { [weak self] in
@@ -100,10 +112,6 @@ import UIKit
     get { safeAreaDisabled }
     set { safeAreaDisabled = newValue; graph.invalidate("_disableSafeArea") }
   }
-  @preconcurrency @MainActor public var safeAreaRegions: SafeAreaRegions {
-    get { _safeAreaRegions }
-    set { _safeAreaRegions = newValue; safeAreaDisabled = newValue.isEmpty; graph.invalidate("safeAreaRegions") }
-  }
   @preconcurrency @MainActor @objc override dynamic open func preferredContentSizeDidChange(forChildContentContainer container: any UIKit.UIContentContainer) {}
   @preconcurrency @MainActor @objc override dynamic open var preferredStatusBarStyle: UIKit.UIStatusBarStyle {
     @objc get { .default }
@@ -149,7 +157,49 @@ import UIKit
   @objc deinit {}
 }
 
+extension UIHostingController {
+  @available(iOS 16.4, tvOS 16.4, *)
+  @available(macOS, unavailable)
+  @available(watchOS, unavailable)
+  @preconcurrency @MainActor public var safeAreaRegions: SafeAreaRegions {
+    get { _safeAreaRegions }
+    set { _safeAreaRegions = newValue; safeAreaDisabled = newValue.isEmpty; graph.invalidate("safeAreaRegions") }
+  }
+}
+
 extension UIHostingController : _UIHostingViewable where Content == AnyView {
+}
+
+@preconcurrency @MainActor open class _UIHostingView<Content> : UIKit.UIView where Content : View {
+  private var controller: UIHostingController<Content>?
+
+  @preconcurrency @MainActor required public init(rootView: Content) {
+    super.init(frame: UIScreen.main.bounds)
+    let vc = UIHostingController(rootView: rootView)
+    self.controller = vc
+    vc.loadViewIfNeeded()
+    if let hosted = vc.view {
+      hosted.frame = self.bounds
+      hosted.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+      self.addSubview(hosted)
+    }
+  }
+
+  @preconcurrency @MainActor @objc required dynamic public init?(coder aDecoder: Foundation.NSCoder) {
+    return nil
+  }
+
+  @preconcurrency @MainActor public var rootView: Content {
+    get { controller!.rootView }
+    set { controller?.rootView = newValue }
+  }
+
+  @preconcurrency @MainActor open override func layoutSubviews() {
+    super.layoutSubviews()
+    controller?.view?.frame = bounds
+  }
+
+  @objc deinit {}
 }
 
 // MARK: UIHostingConfiguration

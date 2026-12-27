@@ -105,10 +105,14 @@ final class ViewGraph {
     }
     func evaluate() -> _SceneOutputs {
         generation += 1
+        let dump = getenv("DARLING_SWIFTUI_DUMP") != nil
+        if dump {
+            fputs("SwiftUI: eval start gen \(generation)\n", stderr)
+        }
         let started = CFAbsoluteTimeGetCurrent()
         defer {
-            if getenv("DARLING_SWIFTUI_DUMP") != nil && (generation % 20 == 0 || CFAbsoluteTimeGetCurrent() - started > 1) {
-                fputs("SwiftUI: evaluation \(generation) took \(Int((CFAbsoluteTimeGetCurrent() - started) * 1000)) ms at \(Int(started) % 1000)\n", stderr)
+            if dump {
+                fputs("SwiftUI: eval end gen \(generation) (\(Int((CFAbsoluteTimeGetCurrent() - started) * 1000)) ms)\n", stderr)
             }
         }
         clearOpenURLHandlers()

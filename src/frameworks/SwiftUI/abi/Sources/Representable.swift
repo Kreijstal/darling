@@ -53,7 +53,7 @@ extension UIViewRepresentable {
     public var body: Never { fatalError("\(Self.self).body: a UIViewRepresentable has no body") }
 
     public static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
-        return EnvironmentScope.withObjects(inputs.objects) {
+        return EnvironmentScope.withValues(inputs.environment, objects: inputs.objects) {
             var representable = view.value
             let viewInputs = inputs.child(ObjectIdentifier(Self.self))
             viewInputs.graph?.install(&representable, at: viewInputs.path, environment: viewInputs.environment)
@@ -122,7 +122,7 @@ extension UIViewControllerRepresentable {
     public var body: Never { fatalError("\(Self.self).body: a UIViewControllerRepresentable has no body") }
 
     public static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
-        return EnvironmentScope.withObjects(inputs.objects) {
+        return EnvironmentScope.withValues(inputs.environment, objects: inputs.objects) {
             var representable = view.value
             let viewInputs = inputs.child(ObjectIdentifier(Self.self))
             viewInputs.graph?.install(&representable, at: viewInputs.path, environment: viewInputs.environment)

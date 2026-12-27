@@ -495,9 +495,9 @@ extension Layout {
     public static func _makeLayoutView(
         root: _GraphValue<Self>,
         inputs: _ViewInputs,
-        body: (_Graph, _ViewListInputs) -> _ViewListOutputs
+        body: (_Graph, _ViewInputs) -> _ViewListOutputs
     ) -> _ViewOutputs {
-        let content = body(_Graph(), _ViewListInputs(viewInputs: inputs))
+        let content = body(_Graph(), inputs)
         return content.view
     }
 }
@@ -541,5 +541,60 @@ extension View {
     }
     public func mask<Mask: View>(alignment: Alignment = .center, @ViewBuilder _ mask: () -> Mask) -> some View {
         _darlingIgnoredModifier(self, "mask")
+    }
+}
+
+@available(iOS 16.0, macOS 13.0, watchOS 9.0, *)
+public struct SpatialTapGesture: Gesture {
+    public struct Value: Equatable {
+        public var location: CGPoint
+        public init(location: CGPoint = .zero) { self.location = location }
+    }
+    public var count: Int
+    public var coordinateSpace: CoordinateSpace
+    public init(count: Int = 1, coordinateSpace: CoordinateSpace = .local) {
+        self.count = count
+        self.coordinateSpace = coordinateSpace
+    }
+    public init<T: CoordinateSpaceProtocol>(count: Int = 1, coordinateSpace: T = .local) {
+        self.count = count
+        self.coordinateSpace = coordinateSpace.coordinateSpace
+    }
+    public static func _makeGesture(
+        gesture: _GraphValue<SpatialTapGesture>,
+        inputs: _GestureInputs
+    ) -> _GestureOutputs<Value> {
+        _GestureOutputs(_abiTag: 0)
+    }
+    public typealias Body = Never
+}
+
+@available(iOS 13.0, macOS 10.15, *)
+public struct MagnificationGesture: Gesture {
+    public var minimumScaleDelta: CGFloat
+    public init(minimumScaleDelta: CGFloat = 0.01) {
+        self.minimumScaleDelta = minimumScaleDelta
+    }
+    public static func _makeGesture(
+        gesture: _GraphValue<MagnificationGesture>,
+        inputs: _GestureInputs
+    ) -> _GestureOutputs<CGFloat> {
+        _GestureOutputs(_abiTag: 0)
+    }
+    public typealias Body = Never
+    public typealias Value = CGFloat
+}
+
+extension Foundation.AttributeScopes {
+    @available(macOS 12.0, iOS 15.0, tvOS 15.0, watchOS 8.0, *)
+    public struct SwiftUIAttributes: AttributeScope {
+        public let underlineStyle: UnderlineStyleAttribute
+        public typealias DecodingConfiguration = AttributeScopeCodableConfiguration
+        public typealias EncodingConfiguration = AttributeScopeCodableConfiguration
+
+        @frozen public enum UnderlineStyleAttribute: AttributedStringKey {
+            public typealias Value = SwiftUI.Text.LineStyle
+            public static let name: String = "SwiftUI.UnderlineStyle"
+        }
     }
 }

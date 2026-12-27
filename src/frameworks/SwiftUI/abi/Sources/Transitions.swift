@@ -36,6 +36,40 @@ public protocol Transition {
 extension Transition {
     public static var properties: TransitionProperties { TransitionProperties() }
     public func _makeContentTransition(transition: inout _Transition_ContentTransition) {}
+    public func combined<T: Transition>(with other: T) -> some Transition {
+        _CombinedTransition(first: self, second: other)
+    }
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+public struct _CombinedTransition<First: Transition, Second: Transition>: Transition {
+    public let first: First
+    public let second: Second
+    public init(first: First, second: Second) {
+        self.first = first
+        self.second = second
+    }
+    public func body(content: _CombinedTransition.Content, phase: TransitionPhase) -> some View {
+        content
+    }
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+public struct MoveTransition: Transition {
+    public var edge: Edge
+    public init(edge: Edge) { self.edge = edge }
+    public func body(content: MoveTransition.Content, phase: TransitionPhase) -> some View {
+        content
+    }
+}
+
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+public struct IdentityTransition: Transition {
+    public init() {}
+    public func body(content: IdentityTransition.Content, phase: TransitionPhase) -> some View {
+        content
+    }
+    public static let properties = TransitionProperties(hasMotion: false)
 }
 
 @available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)

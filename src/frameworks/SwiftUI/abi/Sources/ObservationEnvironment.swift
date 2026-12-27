@@ -10,7 +10,11 @@ enum EnvironmentScope {
     @TaskLocal static var taskObjects: [ObjectIdentifier: AnyObject]? = nil
     private final class Snapshot {
         let objects: [ObjectIdentifier: AnyObject]
-        init(_ objects: [ObjectIdentifier: AnyObject]) { self.objects = objects }
+        let environment: EnvironmentValues?
+        init(_ objects: [ObjectIdentifier: AnyObject], _ environment: EnvironmentValues?) {
+            self.objects = objects
+            self.environment = environment
+        }
     }
     private static let key: pthread_key_t = {
         var key: pthread_key_t = 0
@@ -21,9 +25,21 @@ enum EnvironmentScope {
         guard let value = pthread_getspecific(key) else { return taskObjects ?? [:] }
         return Unmanaged<Snapshot>.fromOpaque(value).takeUnretainedValue().objects
     }
+    static var environment: EnvironmentValues? {
+        guard let value = pthread_getspecific(key) else { return nil }
+        return Unmanaged<Snapshot>.fromOpaque(value).takeUnretainedValue().environment
+    }
     static func withObjects<Result>(_ objects: [ObjectIdentifier: AnyObject], _ body: () throws -> Result) rethrows -> Result {
         let old = pthread_getspecific(key)
-        let snapshot = Unmanaged.passRetained(Snapshot(objects))
+        let prevEnv = old.map { Unmanaged<Snapshot>.fromOpaque($0).takeUnretainedValue().environment } ?? nil
+        let snapshot = Unmanaged.passRetained(Snapshot(objects, prevEnv))
+        precondition(pthread_setspecific(key, snapshot.toOpaque()) == 0)
+        defer { pthread_setspecific(key, old); snapshot.release() }
+        return try body()
+    }
+    static func withValues<Result>(_ environment: EnvironmentValues, objects: [ObjectIdentifier: AnyObject], _ body: () throws -> Result) rethrows -> Result {
+        let old = pthread_getspecific(key)
+        let snapshot = Unmanaged.passRetained(Snapshot(objects, environment))
         precondition(pthread_setspecific(key, snapshot.toOpaque()) == 0)
         defer { pthread_setspecific(key, old); snapshot.release() }
         return try body()
