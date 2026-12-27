@@ -413,6 +413,12 @@ CGFloat UIKitPreferredWidthOfBarView(UIView *view)
 	NSArray<UIView *> *_leftViews;
 	NSArray<UIView *> *_rightViews;
 	BOOL _needsRebuild;
+	id _standardAppearance;
+	id _scrollEdgeAppearance;
+	id _compactAppearance;
+	id _compactScrollEdgeAppearance;
+	UIImage *_shadowImage;
+	NSMutableDictionary<NSNumber *, UIImage *> *_backgroundImages;
 }
 
 @synthesize delegate = _delegate;
@@ -421,6 +427,32 @@ CGFloat UIKitPreferredWidthOfBarView(UIView *view)
 @synthesize barTintColor = _barTintColor;
 @synthesize translucent = _translucent;
 @synthesize titleTextAttributes = _titleTextAttributes;
+
+- (id)standardAppearance { return _standardAppearance; }
+- (void)setStandardAppearance:(id)appearance { _standardAppearance = [appearance copy]; }
+- (id)scrollEdgeAppearance { return _scrollEdgeAppearance; }
+- (void)setScrollEdgeAppearance:(id)appearance { _scrollEdgeAppearance = [appearance copy]; }
+- (id)compactAppearance { return _compactAppearance; }
+- (void)setCompactAppearance:(id)appearance { _compactAppearance = [appearance copy]; }
+- (id)compactScrollEdgeAppearance { return _compactScrollEdgeAppearance; }
+- (void)setCompactScrollEdgeAppearance:(id)appearance { _compactScrollEdgeAppearance = [appearance copy]; }
+- (UIImage *)shadowImage { return _shadowImage; }
+- (void)setShadowImage:(UIImage *)image { _shadowImage = image; }
+
+- (void)setBackgroundImage:(UIImage *)backgroundImage forBarMetrics:(NSInteger)barMetrics
+{
+	if (_backgroundImages == nil)
+		_backgroundImages = [NSMutableDictionary dictionary];
+	if (backgroundImage != nil)
+		[_backgroundImages setObject:backgroundImage forKey:@(barMetrics)];
+	else
+		[_backgroundImages removeObjectForKey:@(barMetrics)];
+}
+
+- (UIImage *)backgroundImageForBarMetrics:(NSInteger)barMetrics
+{
+	return [_backgroundImages objectForKey:@(barMetrics)];
+}
 
 + (CGSize)defaultSize
 {

@@ -67,6 +67,15 @@ static void UIKitWindowBecomeKey(UIWindow *window)
 /* iOS 2's names for these, which old tweaks still call. */
 - (void)setLevel:(CGFloat)level { [self setWindowLevel:level]; }
 - (CGFloat)level { return [self windowLevel]; }
+- (UIView *)contentView
+{
+	return self;
+}
+- (void)setViewsNeedDisplay:(BOOL)flag
+{
+	if (flag)
+		[self setNeedsDisplay];
+}
 - (void)setContentView:(UIView *)view
 {
 	for (UIView *subview in [[self subviews] copy])

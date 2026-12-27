@@ -34,8 +34,50 @@ extension UIEdgeInsets: Equatable {
 
 // MARK: - UIApplication
 
+@_silgen_name("UIApplicationMain")
+private func _c_UIApplicationMain(
+    _ argc: Int32,
+    _ argv: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?,
+    _ principalClassName: NSString?,
+    _ delegateClassName: NSString?
+) -> Int32
+
+public func UIApplicationMain(
+    _ argc: Int32,
+    _ argv: UnsafeMutablePointer<UnsafeMutablePointer<CChar>>?,
+    _ principalClassName: String?,
+    _ delegateClassName: String?
+) -> Int32 {
+    let rawArgv = argv.map {
+        UnsafeMutableRawPointer($0).assumingMemoryBound(to: UnsafeMutablePointer<CChar>?.self)
+    }
+    return _c_UIApplicationMain(argc, rawArgv, principalClassName as NSString?, delegateClassName as NSString?)
+}
+
 extension UIApplication {
     public static let openNotificationSettingsURLString: String = "app-settings:notifications"
+}
+
+// MARK: - Numeric raw-representable helpers (UIWindow.Level, UILayoutPriority)
+
+public protocol _UIKitNumericRawRepresentable: RawRepresentable where RawValue: Numeric {}
+
+extension _UIKitNumericRawRepresentable {
+    public static func + (lhs: Self, rhs: RawValue) -> Self {
+        Self(rawValue: lhs.rawValue + rhs)!
+    }
+    public static func - (lhs: Self, rhs: RawValue) -> Self {
+        Self(rawValue: lhs.rawValue - rhs)!
+    }
+}
+
+extension UIWindow.Level: _UIKitNumericRawRepresentable {}
+extension UILayoutPriority: _UIKitNumericRawRepresentable {}
+
+extension UIEdgeInsets {
+    public func _bridgeToObjectiveC() -> NSValue {
+        return NSValue(uiEdgeInsets: self)
+    }
 }
 
 // MARK: - Actions and menus

@@ -24,7 +24,64 @@ const UIWindowLevel UIWindowLevelAlert = 2000;
 
 const UIBackgroundTaskIdentifier UIBackgroundTaskInvalid = 0;
 
-UIAccessibilityTraits UIAccessibilityTraitButton = 1 << 0;
+UIAccessibilityTraits UIAccessibilityTraitNone = 0;
+UIAccessibilityTraits UIAccessibilityTraitButton = 1ULL << 0;
+UIAccessibilityTraits UIAccessibilityTraitLink = 1ULL << 1;
+UIAccessibilityTraits UIAccessibilityTraitImage = 1ULL << 2;
+UIAccessibilityTraits UIAccessibilityTraitSelected = 1ULL << 3;
+UIAccessibilityTraits UIAccessibilityTraitPlaysSound = 1ULL << 4;
+UIAccessibilityTraits UIAccessibilityTraitKeyboardKey = 1ULL << 5;
+UIAccessibilityTraits UIAccessibilityTraitStaticText = 1ULL << 6;
+UIAccessibilityTraits UIAccessibilityTraitSummaryElement = 1ULL << 7;
+UIAccessibilityTraits UIAccessibilityTraitNotEnabled = 1ULL << 8;
+UIAccessibilityTraits UIAccessibilityTraitUpdatesFrequently = 1ULL << 9;
+UIAccessibilityTraits UIAccessibilityTraitSearchField = 1ULL << 10;
+UIAccessibilityTraits UIAccessibilityTraitStartsMediaSession = 1ULL << 11;
+UIAccessibilityTraits UIAccessibilityTraitAdjustable = 1ULL << 12;
+UIAccessibilityTraits UIAccessibilityTraitCausesPageTurn = 1ULL << 14;
+UIAccessibilityTraits UIAccessibilityTraitTabBar = 1ULL << 15;
+UIAccessibilityTraits UIAccessibilityTraitHeader = 1ULL << 16;
+
+typedef uint32_t UIAccessibilityNotifications;
+UIAccessibilityNotifications UIAccessibilityScreenChangedNotification = 1000;
+UIAccessibilityNotifications UIAccessibilityLayoutChangedNotification = 1001;
+UIAccessibilityNotifications UIAccessibilityAnnouncementNotification = 1008;
+UIAccessibilityNotifications UIAccessibilityPageScrolledNotification = 1009;
+UIAccessibilityNotifications UIAccessibilityPauseAssistiveTechnologyNotification = 1010;
+UIAccessibilityNotifications UIAccessibilityResumeAssistiveTechnologyNotification = 1011;
+
+NSString *const UIAccessibilityAnnouncementDidFinishNotification = @"UIAccessibilityAnnouncementDidFinishNotification";
+NSString *const UIAccessibilityAnnouncementKeyStringValue = @"UIAccessibilityAnnouncementKeyStringValue";
+NSString *const UIAccessibilityAnnouncementKeyWasSuccessful = @"UIAccessibilityAnnouncementKeyWasSuccessful";
+NSString *const UIAccessibilitySpeechAttributePunctuation = @"UIAccessibilitySpeechAttributePunctuation";
+NSString *const UIAccessibilitySpeechAttributeLanguage = @"UIAccessibilitySpeechAttributeLanguage";
+NSString *const UIAccessibilitySpeechAttributePitch = @"UIAccessibilitySpeechAttributePitch";
+NSString *const UIAccessibilitySpeechAttributeQueueAnnouncement = @"UIAccessibilitySpeechAttributeQueueAnnouncement";
+
+void UIAccessibilityPostNotification(UIAccessibilityNotifications notification, id argument)
+{
+	(void)notification;
+	(void)argument;
+}
+
+id UIAccessibilityFocusedElement(NSString *assistiveTechnologyIdentifier)
+{
+	(void)assistiveTechnologyIdentifier;
+	return nil;
+}
+
+CGRect UIAccessibilityConvertFrameToScreenCoordinates(CGRect rect, UIView *view)
+{
+	if (view == nil)
+		return rect;
+	return [view convertRect:rect toView:nil];
+}
+
+UIBezierPath *UIAccessibilityConvertPathToScreenCoordinates(UIBezierPath *path, UIView *view)
+{
+	(void)view;
+	return path;
+}
 
 /* No accessibility settings are on. */
 BOOL UIAccessibilityIsReduceMotionEnabled(void) { return NO; }
@@ -83,6 +140,7 @@ NSString *const UICollectionElementKindSectionFooter = @"UICollectionElementKind
 
 UIFontDescriptorAttributeName const UIFontDescriptorFaceAttribute = @"NSFontFaceAttribute";
 
+UIFontTextStyle const UIFontTextStyleLargeTitle = @"UICTFontTextStyleTitle0";
 UIFontTextStyle const UIFontTextStyleTitle1 = @"UICTFontTextStyleTitle1";
 UIFontTextStyle const UIFontTextStyleTitle2 = @"UICTFontTextStyleTitle2";
 UIFontTextStyle const UIFontTextStyleTitle3 = @"UICTFontTextStyleTitle3";
@@ -122,17 +180,62 @@ NSString *const UIDeviceBatteryLevelDidChangeNotification = @"UIDeviceBatteryLev
 NSString *const UIDeviceBatteryStateDidChangeNotification = @"UIDeviceBatteryStateDidChangeNotification";
 UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsAnnotationKey = @"UIApplicationLaunchOptionsAnnotationKey";
 UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsRemoteNotificationKey = @"UIApplicationLaunchOptionsRemoteNotificationKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsLocalNotificationKey = @"UIApplicationLaunchOptionsLocalNotificationKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsLocationKey = @"UIApplicationLaunchOptionsLocationKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsShortcutItemKey = @"UIApplicationLaunchOptionsShortcutItemKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsUserActivityDictionaryKey = @"UIApplicationLaunchOptionsUserActivityDictionaryKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsUserActivityTypeKey = @"UIApplicationLaunchOptionsUserActivityTypeKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsBluetoothCentralsKey = @"UIApplicationLaunchOptionsBluetoothCentralsKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsBluetoothPeripheralsKey = @"UIApplicationLaunchOptionsBluetoothPeripheralsKey";
+UIApplicationLaunchOptionsKey const UIApplicationLaunchOptionsCloudKitShareMetadataKey = @"UIApplicationLaunchOptionsCloudKitShareMetadataKey";
+NSString *const UIUserNotificationActionResponseTypedTextKey = @"UIUserNotificationActionResponseTypedTextKey";
+NSString *const NSTrackingAttributeName = @"NSTracking";
+NSString *const UIFontFeatureTypeIdentifierKey_ForNewSwiftAPI = @"CTFeatureTypeIdentifier";
+NSString *const UIFontFeatureSelectorIdentifierKey_ForNewSwiftAPI = @"CTFeatureSelectorIdentifier";
+
+NSString *const UIMenuRoot = @"com.apple.menu.root";
+NSString *const UIMenuStandardEdit = @"com.apple.menu.standard-edit";
+NSString *const UIMenuFormat = @"com.apple.menu.format";
+NSString *const UIMenuLookup = @"com.apple.menu.lookup";
+NSString *const UIMenuLearn = @"com.apple.menu.learn";
+NSString *const UIMenuShare = @"com.apple.menu.share";
+NSString *const UIMenuReplace = @"com.apple.menu.replace";
+NSString *const UIMenuSpeech = @"com.apple.menu.speech";
+NSString *const UIMenuTextStyle = @"com.apple.menu.text-style";
 UIApplicationOpenURLOptionsKey const UIApplicationOpenURLOptionsAnnotationKey = @"UIApplicationOpenURLOptionsAnnotationKey";
 UIApplicationOpenURLOptionsKey const UIApplicationOpenURLOptionsSourceApplicationKey = @"UIApplicationOpenURLOptionsSourceApplicationKey";
 NSString *const UIApplicationOpenSettingsURLString = @"app-settings:";
 
 NSString *const UITextContentTypeName = @"name";
+NSString *const UITextContentTypeNamePrefix = @"honorific-prefix";
+NSString *const UITextContentTypeGivenName = @"given-name";
+NSString *const UITextContentTypeMiddleName = @"additional-name";
+NSString *const UITextContentTypeFamilyName = @"family-name";
+NSString *const UITextContentTypeNameSuffix = @"honorific-suffix";
+NSString *const UITextContentTypeNickname = @"nickname";
+NSString *const UITextContentTypeJobTitle = @"organization-title";
+NSString *const UITextContentTypeOrganizationName = @"organization";
+NSString *const UITextContentTypeLocation = @"location";
+NSString *const UITextContentTypeFullStreetAddress = @"street-address";
+NSString *const UITextContentTypeStreetAddressLine1 = @"address-line1";
+NSString *const UITextContentTypeStreetAddressLine2 = @"address-line2";
+NSString *const UITextContentTypeAddressCity = @"address-level2";
+NSString *const UITextContentTypeAddressState = @"address-level1";
+NSString *const UITextContentTypeAddressCityAndState = @"address-city-and-state";
+NSString *const UITextContentTypeSublocality = @"sublocality";
+NSString *const UITextContentTypeCountryName = @"country-name";
+NSString *const UITextContentTypePostalCode = @"postal-code";
+NSString *const UITextContentTypeTelephoneNumber = @"tel";
+NSString *const UITextContentTypeEmailAddress = @"email";
+NSString *const UITextContentTypeURL = @"url";
+NSString *const UITextContentTypeCreditCardNumber = @"cc-number";
 NSString *const UITextContentTypeUsername = @"username";
 NSString *const UITextContentTypePassword = @"password";
 NSString *const UITextContentTypeNewPassword = @"new-password";
-NSString *const UITextContentTypeGivenName = @"given-name";
-NSString *const UITextContentTypeFamilyName = @"family-name";
-NSString *const UITextContentTypeAddressCity = @"address-level2";
+NSString *const UITextContentTypeOneTimeCode = @"one-time-code";
+NSString *const UITextContentTypeShipmentTrackingNumber = @"shipment-tracking-number";
+NSString *const UITextContentTypeFlightNumber = @"flight-number";
+NSString *const UITextContentTypeDateTime = @"date-time";
 
 /* UIFontWidth is a CGFloat; these are iOS's values. */
 const CGFloat UIFontWidthStandard = 0;
@@ -172,3 +275,19 @@ BOOL UIAccessibilityPrefersCrossFadeTransitions(void) { return NO; }
 BOOL UIAccessibilityShouldDifferentiateWithoutColor(void) { return NO; }
 /* UIAccessibilityHearingDeviceEar: no hearing device is paired. */
 NSUInteger UIAccessibilityHearingDevicePairedEar(void) { return 0; }
+
+const NSTimeInterval UIApplicationBackgroundFetchIntervalMinimum = 0.0;
+const NSTimeInterval UIApplicationBackgroundFetchIntervalNever = 1.7976931348623157e+308;
+NSString *const UIApplicationDidChangeStatusBarFrameNotification = @"UIApplicationDidChangeStatusBarFrameNotification";
+NSString *const UIApplicationWillChangeStatusBarFrameNotification = @"UIApplicationWillChangeStatusBarFrameNotification";
+NSString *const UIContentSizeCategoryNewValueKey = @"UIContentSizeCategoryNewValueKey";
+NSString *const UIDeviceProximityStateDidChangeNotification = @"UIDeviceProximityStateDidChangeNotification";
+NSString *const UIImagePickerControllerImageURL = @"UIImagePickerControllerImageURL";
+NSString *const UIPasteboardDetectionPatternNumber = @"com.apple.uikit.detection-pattern.number";
+NSString *const UIPasteboardDetectionPatternProbableWebSearch = @"com.apple.uikit.detection-pattern.probable-web-search";
+NSString *const UIPasteboardDetectionPatternProbableWebURL = @"com.apple.uikit.detection-pattern.probable-web-url";
+NSString *const UIScreenBrightnessDidChangeNotification = @"UIScreenBrightnessDidChangeNotification";
+NSString *const UIScreenCapturedDidChangeNotification = @"UIScreenCapturedDidChangeNotification";
+const CGFloat UISheetPresentationControllerAutomaticDimension = -1.0;
+NSString *const UISheetPresentationControllerDetentIdentifierLarge = @"com.apple.UIKit.large";
+NSString *const UISheetPresentationControllerDetentIdentifierMedium = @"com.apple.UIKit.medium";

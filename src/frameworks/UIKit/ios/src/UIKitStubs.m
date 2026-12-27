@@ -104,6 +104,9 @@ UIKIT_STUB_FORWARDING
 @end
 
 @implementation UIDevice (UIKitStubs)
+- (BOOL)proximityState { return NO; }
+- (BOOL)isProximityMonitoringEnabled { return NO; }
+- (void)setProximityMonitoringEnabled:(BOOL)enabled { (void)enabled; }
 UIKIT_STUB_FORWARDING
 @end
 
@@ -144,12 +147,43 @@ UIKIT_STUB_FORWARDING
  * behaviour for yet. They exist so the apps link and can allocate them; every
  * message answers nil or zero through the forwarding above.
  */
-@interface UIBarAppearance : NSObject @end
+@interface UIBarAppearance : NSObject <NSCopying>
+@property (nonatomic, copy) UIColor *backgroundColor;
+@property (nonatomic, strong) UIImage *backgroundImage;
+@property (nonatomic, copy) UIColor *shadowColor;
+@property (nonatomic, strong) UIImage *shadowImage;
+- (void)configureWithDefaultBackground;
+- (void)configureWithOpaqueBackground;
+- (void)configureWithTransparentBackground;
+@end
 @implementation UIBarAppearance
 UIKIT_STUB_FORWARDING
+- (void)configureWithDefaultBackground { }
+- (void)configureWithOpaqueBackground { _backgroundColor = [UIColor whiteColor]; }
+- (void)configureWithTransparentBackground { _backgroundColor = [UIColor clearColor]; _shadowColor = nil; _shadowImage = nil; }
+- (id)copyWithZone:(NSZone *)zone
+{
+	UIBarAppearance *copy = [[[self class] allocWithZone:zone] init];
+	copy.backgroundColor = _backgroundColor;
+	copy.backgroundImage = _backgroundImage;
+	copy.shadowColor = _shadowColor;
+	copy.shadowImage = _shadowImage;
+	return copy;
+}
 @end
-@interface UINavigationBarAppearance : UIBarAppearance @end
-@implementation UINavigationBarAppearance @end
+@interface UINavigationBarAppearance : UIBarAppearance
+@property (nonatomic, copy) NSDictionary<NSAttributedStringKey, id> *titleTextAttributes;
+@property (nonatomic, copy) NSDictionary<NSAttributedStringKey, id> *largeTitleTextAttributes;
+@end
+@implementation UINavigationBarAppearance
+- (id)copyWithZone:(NSZone *)zone
+{
+	UINavigationBarAppearance *copy = [super copyWithZone:zone];
+	copy.titleTextAttributes = _titleTextAttributes;
+	copy.largeTitleTextAttributes = _largeTitleTextAttributes;
+	return copy;
+}
+@end
 @interface UITabBarAppearance : UIBarAppearance @end
 @implementation UITabBarAppearance @end
 @interface UITabBarItemAppearance : NSObject @end
@@ -211,6 +245,84 @@ UIKIT_STUB_FORWARDING
 @implementation UIWindowSceneGeometryPreferencesIOS @end
 @interface UIDocumentPickerViewController : UIViewController @end
 @implementation UIDocumentPickerViewController @end
+@interface UICollectionViewLayoutInvalidationContext : NSObject @end
+@implementation UICollectionViewLayoutInvalidationContext
+UIKIT_STUB_FORWARDING
+@end
+@interface UICollectionViewFlowLayoutInvalidationContext : UICollectionViewLayoutInvalidationContext
+@property (nonatomic) BOOL invalidateFlowLayoutDelegateMetrics;
+@property (nonatomic) BOOL invalidateFlowLayoutAttributes;
+@end
+@implementation UICollectionViewFlowLayoutInvalidationContext @end
+@interface UIInputViewController : UIViewController @end
+@implementation UIInputViewController @end
+@interface UIPasteConfiguration : NSObject <NSCopying>
+@property (nonatomic, copy) NSArray<NSString *> *acceptableTypeIdentifiers;
+- (instancetype)initWithAcceptableTypeIdentifiers:(NSArray<NSString *> *)acceptableTypeIdentifiers;
+@end
+@implementation UIPasteConfiguration
+UIKIT_STUB_FORWARDING
+- (instancetype)initWithAcceptableTypeIdentifiers:(NSArray<NSString *> *)acceptableTypeIdentifiers
+{
+	if ((self = [super init]))
+		_acceptableTypeIdentifiers = [acceptableTypeIdentifiers copy] ?: @[];
+	return self;
+}
+- (id)copyWithZone:(NSZone *)zone { return [[[self class] allocWithZone:zone] initWithAcceptableTypeIdentifiers:_acceptableTypeIdentifiers]; }
+@end
+@interface UIActivityItemProvider : NSOperation
+@property (nonatomic, readonly, strong) id placeholderItem;
+@property (nonatomic, readonly, copy) UIActivityType activityType;
+- (instancetype)initWithPlaceholderItem:(id)placeholderItem;
+- (id)item;
+@end
+@implementation UIActivityItemProvider
+UIKIT_STUB_FORWARDING
+- (instancetype)initWithPlaceholderItem:(id)placeholderItem
+{
+	if ((self = [super init]))
+		_placeholderItem = placeholderItem;
+	return self;
+}
+- (id)item { return _placeholderItem; }
+@end
+@interface UIDragInteraction : NSObject
+@property (nonatomic, weak, readonly) id delegate;
+@property (nonatomic, getter=isEnabled) BOOL enabled;
+- (instancetype)initWithDelegate:(id)delegate;
+@end
+@implementation UIDragInteraction
+UIKIT_STUB_FORWARDING
+- (instancetype)initWithDelegate:(id)delegate
+{
+	if ((self = [super init]))
+		_delegate = delegate;
+	return self;
+}
+@end
+@interface UILocalizedIndexedCollation : NSObject
++ (instancetype)currentCollation;
+@property (nonatomic, readonly) NSArray<NSString *> *sectionTitles;
+@property (nonatomic, readonly) NSArray<NSString *> *sectionIndexTitles;
+- (NSInteger)sectionForSectionIndexTitleAtIndex:(NSInteger)indexTitleIndex;
+- (NSInteger)sectionForObject:(id)object collationStringSelector:(SEL)selector;
+- (NSArray *)sortedArrayFromArray:(NSArray *)array collationStringSelector:(SEL)selector;
+@end
+@implementation UILocalizedIndexedCollation
+UIKIT_STUB_FORWARDING
++ (instancetype)currentCollation
+{
+	static UILocalizedIndexedCollation *shared;
+	static dispatch_once_t once;
+	dispatch_once(&once, ^{ shared = [[self alloc] init]; });
+	return shared;
+}
+- (NSArray<NSString *> *)sectionTitles { return @[]; }
+- (NSArray<NSString *> *)sectionIndexTitles { return @[]; }
+- (NSInteger)sectionForSectionIndexTitleAtIndex:(NSInteger)indexTitleIndex { return indexTitleIndex; }
+- (NSInteger)sectionForObject:(id)object collationStringSelector:(SEL)selector { return 0; }
+- (NSArray *)sortedArrayFromArray:(NSArray *)array collationStringSelector:(SEL)selector { return array ?: @[]; }
+@end
 
 /* UIGraphicsImageRenderer draws through the UIGraphics image context. */
 @interface UIGraphicsRendererFormat : NSObject
@@ -278,3 +390,94 @@ UIKIT_STUB_FORWARDING
 	return UIImageJPEGRepresentation([self imageWithActions:actions], quality);
 }
 @end
+
+@interface UIAccessibilityElement : NSObject {
+	__weak id _accessibilityContainer;
+	BOOL _isAccessibilityElement;
+	NSString *_accessibilityLabel;
+	NSString *_accessibilityHint;
+	NSString *_accessibilityValue;
+	CGRect _accessibilityFrame;
+	uint64_t _accessibilityTraits;
+}
+@property (nonatomic, weak) id accessibilityContainer;
+@property (nonatomic) BOOL isAccessibilityElement;
+@property (nonatomic, copy) NSString *accessibilityLabel;
+@property (nonatomic, copy) NSString *accessibilityHint;
+@property (nonatomic, copy) NSString *accessibilityValue;
+@property (nonatomic) CGRect accessibilityFrame;
+@property (nonatomic) uint64_t accessibilityTraits;
+- (instancetype)initWithAccessibilityContainer:(id)container;
+@end
+@implementation UIAccessibilityElement
+@synthesize accessibilityContainer = _accessibilityContainer;
+@synthesize isAccessibilityElement = _isAccessibilityElement;
+@synthesize accessibilityLabel = _accessibilityLabel;
+@synthesize accessibilityHint = _accessibilityHint;
+@synthesize accessibilityValue = _accessibilityValue;
+@synthesize accessibilityFrame = _accessibilityFrame;
+@synthesize accessibilityTraits = _accessibilityTraits;
+- (instancetype)initWithAccessibilityContainer:(id)container
+{
+	if ((self = [super init])) {
+		_accessibilityContainer = container;
+		_isAccessibilityElement = YES;
+	}
+	return self;
+}
+UIKIT_STUB_FORWARDING
+@end
+
+@interface UIAccessibilityCustomAction : NSObject {
+	NSString *_name;
+	__weak id _target;
+	SEL _selector;
+}
+@property (nonatomic, copy) NSString *name;
+@property (nonatomic, weak) id target;
+@property (nonatomic) SEL selector;
+- (instancetype)initWithName:(NSString *)name target:(id)target selector:(SEL)selector;
+@end
+@implementation UIAccessibilityCustomAction
+@synthesize name = _name, target = _target, selector = _selector;
+- (instancetype)initWithName:(NSString *)name target:(id)target selector:(SEL)selector
+{
+	if ((self = [super init])) {
+		_name = [name copy];
+		_target = target;
+		_selector = selector;
+	}
+	return self;
+}
+UIKIT_STUB_FORWARDING
+@end
+
+@interface UILargeContentViewerInteraction : NSObject @end
+@implementation UILargeContentViewerInteraction UIKIT_STUB_FORWARDING @end
+
+@interface UIPointerInteraction : NSObject @end
+@implementation UIPointerInteraction UIKIT_STUB_FORWARDING @end
+
+@interface UIPointerLiftEffect : NSObject @end
+@implementation UIPointerLiftEffect UIKIT_STUB_FORWARDING @end
+
+@interface UIPointerHoverEffect : NSObject @end
+@implementation UIPointerHoverEffect UIKIT_STUB_FORWARDING @end
+
+@interface UITextInputPasswordRules : NSObject @end
+@implementation UITextInputPasswordRules UIKIT_STUB_FORWARDING @end
+
+@interface UITextDropProposal : NSObject @end
+@implementation UITextDropProposal UIKIT_STUB_FORWARDING @end
+
+@interface UIPasteControlConfiguration : NSObject @end
+@implementation UIPasteControlConfiguration UIKIT_STUB_FORWARDING @end
+
+@interface UIPasteControl : UIControl @end
+@implementation UIPasteControl UIKIT_STUB_FORWARDING @end
+
+@interface UIEditMenuInteraction : NSObject @end
+@implementation UIEditMenuInteraction UIKIT_STUB_FORWARDING @end
+
+@interface UIEditMenuConfiguration : NSObject @end
+@implementation UIEditMenuConfiguration UIKIT_STUB_FORWARDING @end

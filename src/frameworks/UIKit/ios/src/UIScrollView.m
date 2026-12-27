@@ -56,6 +56,7 @@ static const CGFloat UIKitDragThreshold = 6;
 	NSTimer *_indicatorTimer;
 	/* While a scroll that copied lays out: what it invalidates, kept apart. */
 	NSMutableArray *_scrollRedraw;
+	NSInteger _keyboardDismissMode;
 }
 
 @synthesize delegate = _delegate;
@@ -80,6 +81,8 @@ static const CGFloat UIKitDragThreshold = 6;
 @synthesize zoomScale = _zoomScale;
 @synthesize minimumZoomScale = _minimumZoomScale;
 @synthesize maximumZoomScale = _maximumZoomScale;
+- (NSInteger)keyboardDismissMode { return _keyboardDismissMode; }
+- (void)setKeyboardDismissMode:(NSInteger)mode { _keyboardDismissMode = mode; }
 
 - (instancetype)initWithFrame:(CGRect)frame
 {
