@@ -19,6 +19,7 @@ add_framework(AVKit
 
     SOURCES
         src/AVKit.m
+        src/AVCaptureEventInteraction.m
         src/AVPictureInPictureController.m
         src/AVTrimView.m
         src/AVFunctionBarVideoTrackView.m
