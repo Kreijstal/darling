@@ -204,6 +204,9 @@ NSString *const UIMenuSpeech = @"com.apple.menu.speech";
 NSString *const UIMenuTextStyle = @"com.apple.menu.text-style";
 UIApplicationOpenURLOptionsKey const UIApplicationOpenURLOptionsAnnotationKey = @"UIApplicationOpenURLOptionsAnnotationKey";
 UIApplicationOpenURLOptionsKey const UIApplicationOpenURLOptionsSourceApplicationKey = @"UIApplicationOpenURLOptionsSourceApplicationKey";
+UIApplicationOpenURLOptionsKey const UIApplicationOpenURLOptionsOpenInPlaceKey = @"UIApplicationOpenURLOptionsOpenInPlaceKey";
+NSString *const UIPasteboardOptionExpirationDate = @"UIPasteboardOptionExpirationDate";
+NSString *const UIPasteboardOptionLocalOnly = @"UIPasteboardOptionLocalOnly";
 NSString *const UIApplicationOpenSettingsURLString = @"app-settings:";
 
 NSString *const UITextContentTypeName = @"name";
