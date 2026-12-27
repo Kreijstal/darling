@@ -66,8 +66,12 @@ static NSRect UIKitBadgeRect(NSRect cell, CGFloat width)
 @implementation UITabBarItem {
 	UIImage *_selectedImage;
 	NSString *_badgeValue;
+	NSString *_accessibilityIdentifier;
 	UITabBarButton *_view;
 }
+
+- (NSString *)accessibilityIdentifier { return _accessibilityIdentifier; }
+- (void)setAccessibilityIdentifier:(NSString *)identifier { _accessibilityIdentifier = [identifier copy]; }
 
 - (instancetype)initWithTitle:(NSString *)title image:(UIImage *)image tag:(NSInteger)tag
 {
@@ -142,10 +146,14 @@ static NSImage *UIKitTintedImage(UIImage *image, NSColor *color)
 @implementation UITabBar {
 	NSArray *_items;
 	__weak UITabBarItem *_selectedItem;
+	UIColor *_unselectedItemTintColor;
 	BOOL _concealed;
 	NSInteger _pressedIndex;
 	NSMutableDictionary *_tintCache;
 }
+
+- (UIColor *)unselectedItemTintColor { return _unselectedItemTintColor; }
+- (void)setUnselectedItemTintColor:(UIColor *)color { _unselectedItemTintColor = color; [self setNeedsDisplay:YES]; }
 
 @synthesize delegate = _delegate;
 @synthesize barStyle = _barStyle;

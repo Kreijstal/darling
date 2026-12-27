@@ -74,6 +74,48 @@ static NSCache *sNamedImages;
 	return UIKitAssetImage(name, bundle);
 }
 
++ (UIImage *)systemImageNamed:(NSString *)name
+{
+	if ([name length] == 0)
+		return nil;
+	if (sNamedImages == nil)
+		sNamedImages = [[NSCache alloc] init];
+	NSString *key = [@"__sf__" stringByAppendingString:name];
+	UIImage *cached = [sNamedImages objectForKey:key];
+	if (cached != nil)
+		return cached;
+
+	/* Render a small crisp template placeholder glyph so SF Symbol callers
+	   never get nil (e.g. UITabBarItem, UIImageView, Swift force-unwraps). */
+	CGSize sz = CGSizeMake(20, 20);
+	UIGraphicsBeginImageContextWithOptions(sz, NO, 2.0);
+	CGContextRef ctx = UIGraphicsGetCurrentContext();
+	if (ctx != NULL) {
+		CGContextSetRGBStrokeColor(ctx, 0.0, 0.0, 0.0, 1.0);
+		CGContextSetLineWidth(ctx, 1.5);
+		CGContextStrokeEllipseInRect(ctx, CGRectMake(3.0, 3.0, 14.0, 14.0));
+	}
+	UIImage *image = UIGraphicsGetImageFromCurrentImageContext();
+	UIGraphicsEndImageContext();
+	if (image != nil) {
+		image = [image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+		[sNamedImages setObject:image forKey:key];
+	}
+	return image;
+}
+
++ (UIImage *)systemImageNamed:(NSString *)name withConfiguration:(id)configuration
+{
+	(void)configuration;
+	return [self systemImageNamed:name];
+}
+
++ (UIImage *)systemImageNamed:(NSString *)name compatibleWithTraitCollection:(id)traitCollection
+{
+	(void)traitCollection;
+	return [self systemImageNamed:name];
+}
+
 /* iOS's: the lock screen's wallpaper. The user has not set one here;
    SpringBoard draws its own, unless a theme answers this. */
 + (UIImage *)defaultDesktopImage

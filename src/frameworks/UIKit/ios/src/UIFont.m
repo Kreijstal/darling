@@ -25,6 +25,18 @@
 	return [self systemFontOfSize:size weight:weight];
 }
 
++ (UIFont *)monospacedSystemFontOfSize:(CGFloat)size weight:(UIFontWeight)weight
+{
+	(void)weight;
+	UIFont *mono = [UIFont fontWithName:@"Courier" size:size];
+	return mono ?: [self systemFontOfSize:size weight:weight];
+}
+
++ (UIFont *)monospacedDigitSystemFontOfSize:(CGFloat)size weight:(UIFontWeight)weight
+{
+	return [self systemFontOfSize:size weight:weight];
+}
+
 - (NSFont *)nsFont
 {
 	return [self _wrappedFont];

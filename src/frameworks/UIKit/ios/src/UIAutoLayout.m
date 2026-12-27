@@ -152,6 +152,12 @@ void UIKitUpdateSafeAreas(void)
 	return insets;
 }
 
+- (NSEdgeInsets)_layoutMargins
+{
+	UIEdgeInsets m = [self layoutMargins];
+	return NSEdgeInsetsMake(m.top, m.left, m.bottom, m.right);
+}
+
 - (void)setLayoutMargins:(UIEdgeInsets)margins
 {
 	objc_setAssociatedObject(self, &UIKitMarginsKey, [NSValue valueWithBytes:&margins objCType:@encode(UIEdgeInsets)], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
