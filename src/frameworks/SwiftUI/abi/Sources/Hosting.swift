@@ -31,7 +31,8 @@ import UIKit
 
   private func connectGraph() {
     let graph = self.graph
-    graph.render = { [unowned self] in
+    graph.render = { [weak self] in
+      guard let self = self else { return _SceneOutputs(text: "") }
       var inputs = _ViewInputs(graph: graph)
       inputs.environment.scenePhase = graph.phase
       let output = Content._makeView(view: _GraphValue(value: self.content), inputs: inputs.child("hosted"))

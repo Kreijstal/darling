@@ -2813,8 +2813,15 @@ extension _ProposedSize : Swift.Hashable {
   internal var center: UnitPoint
   internal var startRadius: CoreFoundation.CGFloat
   internal var endRadius: CoreFoundation.CGFloat
-  public init(gradient: Gradient, center: UnitPoint, startRadius: CoreFoundation.CGFloat, endRadius: CoreFoundation.CGFloat) { _abiUnimplemented("RadialGradient: public init(gradient: Gradient, center: UnitPoint, startRadius: CoreFoundation.CGFloat, endRadius: CoreFoundation.CGFloa") }
+  public init(gradient: Gradient, center: UnitPoint, startRadius: CoreFoundation.CGFloat, endRadius: CoreFoundation.CGFloat) {
+    self.gradient = gradient
+    self.center = center
+    self.startRadius = startRadius
+    self.endRadius = endRadius
+  }
   public typealias Body = _ShapeView<Rectangle, RadialGradient>
+  /// Darling draws a gradient as its first color.
+  public func _apply(to shape: inout _ShapeStyle_Shape) { gradient._apply(to: &shape) }
 }
 
 @available(iOS 14.0, macOS 11.0, tvOS 14.0, watchOS 7.0, *)

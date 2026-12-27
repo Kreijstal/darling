@@ -25,6 +25,17 @@ public struct GlobalCoordinateSpace: CoordinateSpaceProtocol {
 extension CoordinateSpaceProtocol where Self == GlobalCoordinateSpace {
     public static var global: GlobalCoordinateSpace { GlobalCoordinateSpace() }
 }
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+public struct NamedCoordinateSpace: CoordinateSpaceProtocol, Equatable {
+    private let name: AnyHashable
+    internal init(_ name: AnyHashable) { self.name = name }
+    public var coordinateSpace: CoordinateSpace { .named(name) }
+    public static func == (lhs: NamedCoordinateSpace, rhs: NamedCoordinateSpace) -> Bool { lhs.name == rhs.name }
+}
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
+extension CoordinateSpaceProtocol where Self == NamedCoordinateSpace {
+    public static func named<T: Hashable>(_ name: T) -> NamedCoordinateSpace { NamedCoordinateSpace(AnyHashable(name)) }
+}
 
 @available(iOS 17.0, macOS 14.0, watchOS 10.0, *)
 @available(tvOS, unavailable)

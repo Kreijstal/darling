@@ -1,6 +1,7 @@
 // EnvironmentValues members of the SDK interface that apps read, with the defaults of an iPhone in
 // portrait at the default text size. Values a view writes are kept like any other environment key;
 // Darling's renderer does not act on most of them yet.
+import Foundation
 import CoreFoundation
 import UIKit
 
@@ -21,6 +22,10 @@ extension Text {
 }
 
 private struct AccentColorKey: EnvironmentKey { static let defaultValue: Color? = nil }
+private struct LocaleKey: EnvironmentKey { static let defaultValue: Locale = .current }
+private struct DisplayScaleKey: EnvironmentKey { static let defaultValue: CGFloat = 2.0 }
+private struct DefaultMinListRowHeightKey: EnvironmentKey { static let defaultValue: CGFloat = 44.0 }
+private struct DefaultMinListHeaderHeightKey: EnvironmentKey { static let defaultValue: CGFloat? = nil }
 private struct DynamicTypeSizeKey: EnvironmentKey { static let defaultValue = DynamicTypeSize.large }
 private struct ForegroundColorKey: EnvironmentKey { static let defaultValue: Color? = nil }
 private struct HorizontalSizeClassKey: EnvironmentKey { static let defaultValue: UserInterfaceSizeClass? = .compact }
@@ -45,6 +50,22 @@ extension EnvironmentValues {
     public var accentColor: Color? {
         get { self[AccentColorKey.self] }
         set { self[AccentColorKey.self] = newValue }
+    }
+    public var locale: Locale {
+        get { self[LocaleKey.self] }
+        set { self[LocaleKey.self] = newValue }
+    }
+    public var displayScale: CGFloat {
+        get { self[DisplayScaleKey.self] }
+        set { self[DisplayScaleKey.self] = newValue }
+    }
+    public var defaultMinListRowHeight: CGFloat {
+        get { self[DefaultMinListRowHeightKey.self] }
+        set { self[DefaultMinListRowHeightKey.self] = newValue }
+    }
+    public var defaultMinListHeaderHeight: CGFloat? {
+        get { self[DefaultMinListHeaderHeightKey.self] }
+        set { self[DefaultMinListHeaderHeightKey.self] = newValue }
     }
     public var dynamicTypeSize: DynamicTypeSize {
         get { self[DynamicTypeSizeKey.self] }

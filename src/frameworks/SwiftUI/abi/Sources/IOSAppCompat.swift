@@ -404,3 +404,142 @@ extension EdgeInsets {
         self.init(top: nsEdgeInsets.top, leading: nsEdgeInsets.leading, bottom: nsEdgeInsets.bottom, trailing: nsEdgeInsets.trailing)
     }
 }
+
+// MARK: - Image.Orientation & CGImage decorative initializer
+
+extension Image {
+    public enum Orientation: UInt8, CaseIterable, Hashable {
+        case up, upMirrored, down, downMirrored, left, leftMirrored, right, rightMirrored
+    }
+    public init(decorative cgImage: CGImage, scale: CGFloat, orientation: Image.Orientation = .up) {
+        let uiImg = UIImage(cgImage: cgImage, scale: scale, orientation: .up)
+        self.init(uiImage: uiImg)
+        provider.decorative = true
+    }
+}
+
+// MARK: - iOS 17+ SwiftUI Modifiers & Types (101cam, Chronovolt, etc.)
+
+public struct ContentMarginPlacement: Sendable {
+    private let kind: UInt8
+    public static let automatic = ContentMarginPlacement(kind: 0)
+    public static let scrollContent = ContentMarginPlacement(kind: 1)
+    public static let scrollIndicators = ContentMarginPlacement(kind: 2)
+}
+
+public struct SafeAreaPaddingModifier: ViewModifier {
+    public var edges: Edge.Set
+    public var insets: EdgeInsets?
+    public init(edges: Edge.Set = .all, insets: EdgeInsets? = nil) {
+        self.edges = edges
+        self.insets = insets
+    }
+    public static func _makeView(modifier: _GraphValue<Self>, inputs: _ViewInputs, body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs) -> _ViewOutputs {
+        body(_Graph(), inputs)
+    }
+    public typealias Body = Never
+}
+
+public struct _CoordinateSpaceModifier<ID: Hashable>: ViewModifier {
+    public var id: ID
+    public init(id: ID) { self.id = id }
+    public static func _makeView(modifier: _GraphValue<Self>, inputs: _ViewInputs, body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs) -> _ViewOutputs {
+        body(_Graph(), inputs)
+    }
+    public typealias Body = Never
+}
+
+public struct AnimationCompletionCriteria: Hashable, Sendable {
+    private let kind: UInt8
+    public static let logicallyComplete = AnimationCompletionCriteria(kind: 0)
+    public static let removed = AnimationCompletionCriteria(kind: 1)
+}
+
+public func withAnimation<Result>(
+    _ animation: Animation? = .default,
+    completionCriteria: AnimationCompletionCriteria = .logicallyComplete,
+    _ body: () throws -> Result,
+    completion: @escaping () -> Void
+) rethrows -> Result {
+    let result = try body()
+    completion()
+    return result
+}
+
+public struct PresentationBackgroundInteraction: Sendable {
+    private let kind: UInt8
+    public static let automatic = PresentationBackgroundInteraction(kind: 0)
+    public static let enabled = PresentationBackgroundInteraction(kind: 1)
+    public static let disabled = PresentationBackgroundInteraction(kind: 2)
+    public static func enabled(upThrough detent: PresentationDetent) -> PresentationBackgroundInteraction {
+        PresentationBackgroundInteraction(kind: 3)
+    }
+}
+
+extension View where Self: Animatable {
+    public static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
+        if Body.self == Never.self { return _darlingUnsupportedView(Self.self, inputs) }
+        return EnvironmentScope.withObjects(inputs.objects) {
+            var value = view.value
+            let inputs = inputs.child(ObjectIdentifier(Self.self))
+            inputs.graph?.install(&value, at: inputs.path, environment: inputs.environment)
+            return Body._makeView(view: _GraphValue(value: value.body), inputs: inputs.child("body"))
+        }
+    }
+    public static func _makeViewList(view: _GraphValue<Self>, inputs: _ViewListInputs) -> _ViewListOutputs {
+        _ViewListOutputs(view: _makeView(view: view, inputs: inputs.viewInputs))
+    }
+}
+
+extension Layout {
+    public static func _makeLayoutView(
+        root: _GraphValue<Self>,
+        inputs: _ViewInputs,
+        body: (_Graph, _ViewListInputs) -> _ViewListOutputs
+    ) -> _ViewOutputs {
+        let content = body(_Graph(), _ViewListInputs(viewInputs: inputs))
+        return content.view
+    }
+}
+
+public struct PasteButton: View {
+    public init<T: Transferable>(payloadType: T.Type, onPaste: @escaping ([T]) -> Void) {}
+    public var body: some View { EmptyView() }
+}
+
+extension View {
+    public func scaleEffect(_ s: CGFloat, anchor: UnitPoint = .center) -> some View {
+        _darlingIgnoredModifier(self, "scaleEffect")
+    }
+    public func drawingGroup(opaque: Bool = false, colorMode: ColorRenderingMode = .nonLinear) -> some View {
+        _darlingIgnoredModifier(self, "drawingGroup")
+    }
+    public func onTapGesture<T: CoordinateSpaceProtocol>(
+        count: Int = 1,
+        coordinateSpace: T = .local,
+        perform action: @escaping (CGPoint) -> Void
+    ) -> some View {
+        _darlingIgnoredModifier(self, "onTapGesture")
+    }
+    public func contentMargins(_ edges: Edge.Set = .all, _ length: CGFloat?, for placement: ContentMarginPlacement = .automatic) -> some View {
+        _darlingIgnoredModifier(self, "contentMargins")
+    }
+    public func coordinateSpace(_ name: NamedCoordinateSpace) -> some View {
+        _darlingIgnoredModifier(self, "coordinateSpace")
+    }
+    public func defaultScrollAnchor(_ anchor: UnitPoint?) -> some View {
+        _darlingIgnoredModifier(self, "defaultScrollAnchor")
+    }
+    public func presentationBackgroundInteraction(_ interaction: PresentationBackgroundInteraction) -> some View {
+        _darlingIgnoredModifier(self, "presentationBackgroundInteraction")
+    }
+    public func help(_ textKey: LocalizedStringKey) -> some View {
+        _darlingIgnoredModifier(self, "help")
+    }
+    @_disfavoredOverload public func help<S: StringProtocol>(_ text: S) -> some View {
+        _darlingIgnoredModifier(self, "help")
+    }
+    public func mask<Mask: View>(alignment: Alignment = .center, @ViewBuilder _ mask: () -> Mask) -> some View {
+        _darlingIgnoredModifier(self, "mask")
+    }
+}

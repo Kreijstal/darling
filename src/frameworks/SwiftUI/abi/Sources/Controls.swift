@@ -212,6 +212,7 @@ public struct ContentTransition: Equatable {
     public static var opacity: Self { Self(kind: 1) }
     public static var interpolate: Self { Self(kind: 2) }
     public static func numericText(countsDown: Bool = false) -> Self { Self(kind: 3, countsDown: countsDown) }
+    public static func numericText(value: Double) -> Self { Self(kind: 3, countsDown: false) }
 }
 
 private struct ContentTransitionKey: EnvironmentKey { static let defaultValue = ContentTransition.identity }

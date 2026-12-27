@@ -107,8 +107,14 @@ extension View {
     public func accessibilityChildren<V: View>(@ViewBuilder children: () -> V) -> some View {
         _darlingIgnoredModifier(self, "accessibilityChildren")
     }
+    public func accessibilitySortPriority(_ value: Double) -> ModifiedContent<Self, AccessibilityAttachmentModifier> {
+        modifier(AccessibilityAttachmentModifier("sort-priority", String(value)))
+    }
 }
 extension ModifiedContent where Modifier == AccessibilityAttachmentModifier {
+    public func accessibilitySortPriority(_ value: Double) -> ModifiedContent<Content, Modifier> {
+        ModifiedContent(content: content, modifier: modifier.setting("sort-priority", String(value)))
+    }
     public func accessibilityAction(_ actionKind: AccessibilityActionKind = .default, _ handler: @escaping () -> Void) -> ModifiedContent<Content, Modifier> { self }
     public func accessibilityAction(named nameKey: LocalizedStringKey, _ handler: @escaping () -> Void) -> ModifiedContent<Content, Modifier> { self }
     public func accessibilityScrollAction(_ handler: @escaping (Edge) -> Void) -> ModifiedContent<Content, Modifier> { self }
