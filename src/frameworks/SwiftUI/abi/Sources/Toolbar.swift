@@ -160,4 +160,7 @@ extension View {
     public func toolbar<Content: ToolbarContent>(@ToolbarContentBuilder content: () -> Content) -> some View {
         ToolbarView(content: self, items: content())
     }
+    public func toolbar<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        ToolbarView(content: self, items: ToolbarItem(placement: .automatic, content: content))
+    }
 }

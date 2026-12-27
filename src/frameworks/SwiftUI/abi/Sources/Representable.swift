@@ -53,28 +53,33 @@ extension UIViewRepresentable {
     public var body: Never { fatalError("\(Self.self).body: a UIViewRepresentable has no body") }
 
     public static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
-        let representable = view.value
-        let path = inputs.path.child("platform-view")
-        let state = inputs.graph?.location(at: path) { PlatformViewState<Self, UIViewType, Coordinator>() }.get()
-            ?? PlatformViewState<Self, UIViewType, Coordinator>()
-        let coordinator = state.coordinator ?? representable.makeCoordinator()
-        state.coordinator = coordinator
-        let context = UIViewRepresentableContext<Self>(coordinator: coordinator, environment: inputs.environment)
-        let uiView: UIViewType
-        if let existing = state.platform {
-            uiView = existing
-        } else {
-            uiView = representable.makeUIView(context: context)
-            state.platform = uiView
-            state.dismantle = { [weak uiView] in if let uiView = uiView { Self.dismantleUIView(uiView, coordinator: coordinator) } }
+        return EnvironmentScope.withObjects(inputs.objects) {
+            var representable = view.value
+            let viewInputs = inputs.child(ObjectIdentifier(Self.self))
+            viewInputs.graph?.install(&representable, at: viewInputs.path, environment: viewInputs.environment)
+            let path = viewInputs.path.child("platform-view")
+            let state = viewInputs.graph?.location(at: path) { PlatformViewState<Self, UIViewType, Coordinator>() }.get()
+                ?? PlatformViewState<Self, UIViewType, Coordinator>()
+            let coordinator = state.coordinator ?? representable.makeCoordinator()
+            state.coordinator = coordinator
+            let context = UIViewRepresentableContext<Self>(coordinator: coordinator, environment: viewInputs.environment)
+            let uiView: UIViewType
+            if let existing = state.platform {
+                uiView = existing
+            } else {
+                uiView = representable.makeUIView(context: context)
+                state.platform = uiView
+                state.dismantle = { [weak uiView] in if let uiView = uiView { Self.dismantleUIView(uiView, coordinator: coordinator) } }
+            }
+            representable.updateUIView(uiView, context: context)
+            var node = RenderNode(kind: "platform", identity: viewInputs.graph?.nodeIdentity(at: path) ?? "")
+            node.platformView = uiView
+            let snapshot = representable
+            node.platformSize = { proposal in
+                snapshot.sizeThatFits(ProposedViewSize(width: proposal?.width, height: proposal?.height), uiView: uiView, context: context)
+            }
+            return _ViewOutputs(node: node)
         }
-        representable.updateUIView(uiView, context: context)
-        var node = RenderNode(kind: "platform", identity: inputs.graph?.nodeIdentity(at: path) ?? "")
-        node.platformView = uiView
-        node.platformSize = { proposal in
-            representable.sizeThatFits(ProposedViewSize(width: proposal?.width, height: proposal?.height), uiView: uiView, context: context)
-        }
-        return _ViewOutputs(node: node)
     }
     public static func _makeViewList(view: _GraphValue<Self>, inputs: _ViewListInputs) -> _ViewListOutputs {
         _ViewListOutputs(view: _makeView(view: view, inputs: inputs.viewInputs))
@@ -117,37 +122,42 @@ extension UIViewControllerRepresentable {
     public var body: Never { fatalError("\(Self.self).body: a UIViewControllerRepresentable has no body") }
 
     public static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
-        let representable = view.value
-        let path = inputs.path.child("platform-controller")
-        let state = inputs.graph?.location(at: path) { PlatformViewState<Self, UIViewControllerType, Coordinator>() }.get()
-            ?? PlatformViewState<Self, UIViewControllerType, Coordinator>()
-        let coordinator = state.coordinator ?? representable.makeCoordinator()
-        state.coordinator = coordinator
-        let context = UIViewControllerRepresentableContext<Self>(coordinator: coordinator, environment: inputs.environment)
-        let controller: UIViewControllerType
-        if let existing = state.platform {
-            controller = existing
-        } else {
-            controller = representable.makeUIViewController(context: context)
-            state.platform = controller
-            if let host = darlingHostViewController {
-                host.addChild(controller)
-                controller.didMove(toParent: host)
+        return EnvironmentScope.withObjects(inputs.objects) {
+            var representable = view.value
+            let viewInputs = inputs.child(ObjectIdentifier(Self.self))
+            viewInputs.graph?.install(&representable, at: viewInputs.path, environment: viewInputs.environment)
+            let path = viewInputs.path.child("platform-controller")
+            let state = viewInputs.graph?.location(at: path) { PlatformViewState<Self, UIViewControllerType, Coordinator>() }.get()
+                ?? PlatformViewState<Self, UIViewControllerType, Coordinator>()
+            let coordinator = state.coordinator ?? representable.makeCoordinator()
+            state.coordinator = coordinator
+            let context = UIViewControllerRepresentableContext<Self>(coordinator: coordinator, environment: viewInputs.environment)
+            let controller: UIViewControllerType
+            if let existing = state.platform {
+                controller = existing
+            } else {
+                controller = representable.makeUIViewController(context: context)
+                state.platform = controller
+                if let host = darlingHostViewController {
+                    host.addChild(controller)
+                    controller.didMove(toParent: host)
+                }
+                state.dismantle = { [weak controller] in
+                    guard let controller = controller else { return }
+                    controller.willMove(toParent: nil)
+                    controller.removeFromParent()
+                    Self.dismantleUIViewController(controller, coordinator: coordinator)
+                }
             }
-            state.dismantle = { [weak controller] in
-                guard let controller = controller else { return }
-                controller.willMove(toParent: nil)
-                controller.removeFromParent()
-                Self.dismantleUIViewController(controller, coordinator: coordinator)
+            representable.updateUIViewController(controller, context: context)
+            var node = RenderNode(kind: "platform", identity: viewInputs.graph?.nodeIdentity(at: path) ?? "")
+            node.platformView = controller.view
+            let snapshot = representable
+            node.platformSize = { proposal in
+                snapshot.sizeThatFits(ProposedViewSize(width: proposal?.width, height: proposal?.height), uiViewController: controller, context: context)
             }
+            return _ViewOutputs(node: node)
         }
-        representable.updateUIViewController(controller, context: context)
-        var node = RenderNode(kind: "platform", identity: inputs.graph?.nodeIdentity(at: path) ?? "")
-        node.platformView = controller.view
-        node.platformSize = { proposal in
-            representable.sizeThatFits(ProposedViewSize(width: proposal?.width, height: proposal?.height), uiViewController: controller, context: context)
-        }
-        return _ViewOutputs(node: node)
     }
     public static func _makeViewList(view: _GraphValue<Self>, inputs: _ViewListInputs) -> _ViewListOutputs {
         _ViewListOutputs(view: _makeView(view: view, inputs: inputs.viewInputs))

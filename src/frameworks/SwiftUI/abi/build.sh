@@ -58,7 +58,7 @@ rm -rf "$OUT/module-cache"
 	-install_name /System/Library/Frameworks/SwiftUI.framework/SwiftUI \
 	-o "$OUT/SwiftUI.framework/SwiftUI" "$OUT/SwiftUI.o" "$OUT/os_version_check.o" "$OUT/CoreDataBridge.o" "$OUT/FoundationAdditions.o" \
 	-L "$IOS_SDK/usr/lib/swift" -lswiftCore -weak_library "$OBSERVATION_DYLIB" -lswiftCoreFoundation -lswift_Concurrency \
-	-framework Foundation -framework CoreFoundation -framework UIKit -framework CoreGraphics -framework Combine -framework CoreData -lobjc
+	-framework Foundation -framework CoreFoundation -framework UIKit -framework CoreGraphics -framework Combine -framework CoreData -weak_framework CoreTransferable -lobjc
 echo "Built $OUT/SwiftUI.framework/SwiftUI"
 
 # Exercise the SDK interface, independently of the source module emitted above.

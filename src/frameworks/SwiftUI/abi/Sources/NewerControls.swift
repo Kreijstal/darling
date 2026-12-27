@@ -103,6 +103,14 @@ public struct Link<Label>: View where Label: View {
         Button(action: { openURL(destination) }, label: { label })
     }
 }
+extension Link where Label == Text {
+    public init(_ titleKey: LocalizedStringKey, destination: URL) {
+        self.init(destination: destination) { Text(titleKey) }
+    }
+    @_disfavoredOverload public init<S: StringProtocol>(_ title: S, destination: URL) {
+        self.init(destination: destination) { Text(verbatim: String(title)) }
+    }
+}
 
 @available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
 public struct ContentUnavailableView<Label, Description, Actions>: View where Label: View, Description: View, Actions: View {

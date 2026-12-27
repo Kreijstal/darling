@@ -195,6 +195,18 @@ extension View {
     _darlingIgnoredModifier(self, "confirmationDialog")
   }
 }
+@available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+extension View {
+  public func confirmationDialog<A, M, T>(_ titleKey: LocalizedStringKey, isPresented: Binding<Swift.Bool>, titleVisibility: Visibility = .automatic, presenting data: T?, @ViewBuilder actions: (T) -> A, @ViewBuilder message: (T) -> M) -> some View where A : View, M : View {
+    _darlingIgnoredModifier(self, "confirmationDialog")
+  }
+  @_disfavoredOverload public func confirmationDialog<S, A, M, T>(_ title: S, isPresented: Binding<Swift.Bool>, titleVisibility: Visibility = .automatic, presenting data: T?, @ViewBuilder actions: (T) -> A, @ViewBuilder message: (T) -> M) -> some View where S : Swift.StringProtocol, A : View, M : View {
+    _darlingIgnoredModifier(self, "confirmationDialog")
+  }
+  public func confirmationDialog<A, M, T>(_ title: Text, isPresented: Binding<Swift.Bool>, titleVisibility: Visibility = .automatic, presenting data: T?, @ViewBuilder actions: (T) -> A, @ViewBuilder message: (T) -> M) -> some View where A : View, M : View {
+    _darlingIgnoredModifier(self, "confirmationDialog")
+  }
+}
 @available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
 extension View {
   @inlinable public func position(_ position: CoreFoundation.CGPoint) -> some View {

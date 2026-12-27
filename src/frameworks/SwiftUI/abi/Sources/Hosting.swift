@@ -11,6 +11,7 @@ import UIKit
   private var host: HostView?
   private var options: UIHostingControllerSizingOptions = []
   private var safeAreaDisabled = false
+  private var _safeAreaRegions: SafeAreaRegions = .all
 
   @preconcurrency @MainActor @objc override dynamic open var keyCommands: [UIKit.UIKeyCommand]? {
     @objc get { nil }
@@ -97,6 +98,10 @@ import UIKit
   @preconcurrency @MainActor public var _disableSafeArea: Swift.Bool {
     get { safeAreaDisabled }
     set { safeAreaDisabled = newValue; graph.invalidate("_disableSafeArea") }
+  }
+  @preconcurrency @MainActor public var safeAreaRegions: SafeAreaRegions {
+    get { _safeAreaRegions }
+    set { _safeAreaRegions = newValue; safeAreaDisabled = newValue.isEmpty; graph.invalidate("safeAreaRegions") }
   }
   @preconcurrency @MainActor @objc override dynamic open func preferredContentSizeDidChange(forChildContentContainer container: any UIKit.UIContentContainer) {}
   @preconcurrency @MainActor @objc override dynamic open var preferredStatusBarStyle: UIKit.UIStatusBarStyle {

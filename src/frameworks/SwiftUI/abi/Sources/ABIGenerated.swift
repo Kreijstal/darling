@@ -839,14 +839,35 @@ public enum DynamicTypeSize : Swift.Hashable, Swift.Comparable, Swift.CaseIterab
   case accessibility4
   case accessibility5
   public var isAccessibilitySize: Swift.Bool {
-    get { _abiUnimplemented("DynamicTypeSize: public var isAccessibilitySize: Swift.Bool {") }
+    switch self {
+    case .accessibility1, .accessibility2, .accessibility3, .accessibility4, .accessibility5:
+      return true
+    default:
+      return false
+    }
   }
-  public static func < (a: DynamicTypeSize, b: DynamicTypeSize) -> Swift.Bool { _abiUnimplemented("DynamicTypeSize: public static func < (a: DynamicTypeSize, b: DynamicTypeSize) -> Swift.Bool") }
-  public static func == (a: DynamicTypeSize, b: DynamicTypeSize) -> Swift.Bool { String(describing: a) == String(describing: b) && _abiTagOf(a) == _abiTagOf(b) }
-  public func hash(into hasher: inout Swift.Hasher) { hasher.combine(String(describing: self)); hasher.combine(_abiTagOf(self)) }
+  private var _order: Int {
+    switch self {
+    case .xSmall: return 0
+    case .small: return 1
+    case .medium: return 2
+    case .large: return 3
+    case .xLarge: return 4
+    case .xxLarge: return 5
+    case .xxxLarge: return 6
+    case .accessibility1: return 7
+    case .accessibility2: return 8
+    case .accessibility3: return 9
+    case .accessibility4: return 10
+    case .accessibility5: return 11
+    }
+  }
+  public static func < (a: DynamicTypeSize, b: DynamicTypeSize) -> Swift.Bool { a._order < b._order }
+  public static func == (a: DynamicTypeSize, b: DynamicTypeSize) -> Swift.Bool { a._order == b._order }
+  public func hash(into hasher: inout Swift.Hasher) { hasher.combine(_order) }
   public typealias AllCases = [DynamicTypeSize]
   public static var allCases: [DynamicTypeSize] {
-    get { _abiUnimplemented("DynamicTypeSize: public static var allCases: [DynamicTypeSize] {") }
+    [.xSmall, .small, .medium, .large, .xLarge, .xxLarge, .xxxLarge, .accessibility1, .accessibility2, .accessibility3, .accessibility4, .accessibility5]
   }
   public var hashValue: Swift.Int {
     get { var h = Hasher(); hash(into: &h); return h.finalize() }
@@ -1937,7 +1958,7 @@ public enum LayoutDirection : Swift.Hashable, Swift.CaseIterable {
   public func hash(into hasher: inout Swift.Hasher) { hasher.combine(String(describing: self)); hasher.combine(_abiTagOf(self)) }
   public typealias AllCases = [LayoutDirection]
   public static var allCases: [LayoutDirection] {
-    get { _abiUnimplemented("LayoutDirection: public static var allCases: [LayoutDirection] {") }
+    [.leftToRight, .rightToLeft]
   }
   public var hashValue: Swift.Int {
     get { var h = Hasher(); hash(into: &h); return h.finalize() }
@@ -2625,7 +2646,7 @@ public struct PreferredColorSchemeKey : PreferenceKey {
   @usableFromInline internal var _abiTag: Int = 0
   @usableFromInline internal init(_abiTag: Int) { self._abiTag = _abiTag }
   public typealias Value = ColorScheme?
-  public static func reduce(value: inout PreferredColorSchemeKey.Value, nextValue: () -> PreferredColorSchemeKey.Value) { _abiUnimplemented("PreferredColorSchemeKey: public static func reduce(value: inout PreferredColorSchemeKey.Value, nextValue: () -> PreferredColorSchemeKey.Value)") }
+  public static func reduce(value: inout PreferredColorSchemeKey.Value, nextValue: () -> PreferredColorSchemeKey.Value) { value = value ?? nextValue() }
 }
 
 @available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, *)
@@ -3215,7 +3236,10 @@ extension SimultaneousGesture.Value : Swift.Hashable where First.Value : Swift.H
   @usableFromInline
   internal var axes: Axis.Set
   @inlinable internal init(axes: Axis.Set) { self.axes = axes }
-  public static func _makeView(root: _GraphValue<_SizeFittingRoot>, inputs: _ViewInputs, body: (_Graph, _ViewInputs) -> _ViewListOutputs) -> _ViewOutputs { _abiUnimplemented("_SizeFittingRoot: public static func _makeView(root: _GraphValue<_SizeFittingRoot>, inputs: _ViewInputs, body: (_Graph, _ViewInputs) -> _V") }
+  public static func _makeView(root: _GraphValue<_SizeFittingRoot>, inputs: _ViewInputs, body: (_Graph, _ViewInputs) -> _ViewListOutputs) -> _ViewOutputs {
+    let children = body(_Graph(), inputs).view.renderedNode.list
+    return _ViewOutputs(node: children.first ?? RenderNode(kind: "empty"))
+  }
   public typealias Body = Swift.Never
 }
 @available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, *)

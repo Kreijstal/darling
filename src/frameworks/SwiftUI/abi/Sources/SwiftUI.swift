@@ -47,7 +47,10 @@ public struct _ViewListOutputs {
     init(view: _ViewOutputs) { self.view = view }
 }
 public struct _ViewListCountInputs {}
-public struct _SceneInputs { var graph: ViewGraph? }
+public struct _SceneInputs {
+    var graph: ViewGraph?
+    var environment = EnvironmentValues()
+}
 public struct _SceneOutputs {
     let text: String
     var accessibility: [String: String] = [:]
@@ -394,6 +397,7 @@ public struct WindowGroup<Content: View>: Scene {
     public var body: some Scene { PrimitiveScene() }
     public static func _makeScene(scene: _GraphValue<Self>, inputs: _SceneInputs) -> _SceneOutputs {
         var viewInputs = _ViewInputs(graph: inputs.graph)
+        viewInputs.environment = inputs.environment
         viewInputs.environment.scenePhase = inputs.graph?.phase ?? .background
         let content = scene.value.content()
         let output = Content._makeView(view: _GraphValue(value: content), inputs: viewInputs)

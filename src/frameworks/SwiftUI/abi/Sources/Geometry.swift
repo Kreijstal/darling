@@ -53,6 +53,9 @@ public struct GeometryProxy {
     if case .local = coordinateSpace { return CGRect(origin: .zero, size: globalFrame.size) }
     return globalFrame
   }
+  public func frame<T: CoordinateSpaceProtocol>(in coordinateSpace: T) -> CoreFoundation.CGRect {
+    frame(in: coordinateSpace.coordinateSpace)
+  }
 }
 
 /// What onGeometryChange(for:of:action:) adds: once its content is laid out, `action` gets

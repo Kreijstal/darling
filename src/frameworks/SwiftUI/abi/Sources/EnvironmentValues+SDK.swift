@@ -20,6 +20,7 @@ extension Text {
     }
 }
 
+private struct AccentColorKey: EnvironmentKey { static let defaultValue: Color? = nil }
 private struct DynamicTypeSizeKey: EnvironmentKey { static let defaultValue = DynamicTypeSize.large }
 private struct ForegroundColorKey: EnvironmentKey { static let defaultValue: Color? = nil }
 private struct HorizontalSizeClassKey: EnvironmentKey { static let defaultValue: UserInterfaceSizeClass? = .compact }
@@ -41,6 +42,10 @@ private struct OpenURLKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
+    public var accentColor: Color? {
+        get { self[AccentColorKey.self] }
+        set { self[AccentColorKey.self] = newValue }
+    }
     public var dynamicTypeSize: DynamicTypeSize {
         get { self[DynamicTypeSizeKey.self] }
         set { self[DynamicTypeSizeKey.self] = newValue }

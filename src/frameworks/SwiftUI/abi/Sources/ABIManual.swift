@@ -30,6 +30,11 @@ public typealias TimelineViewDefaultContext = TimelineView<EveryMinuteTimelineSc
 extension ShapeStyle where Self: View, Self.Body == _ShapeView<Rectangle, Self> {
     public var body: _ShapeView<Rectangle, Self> { _ShapeView(shape: Rectangle(), style: self) }
 }
+extension _SizeFittingRoot: DarlingLayoutRoot {
+    func makeOutput(children: [RenderNode], inputs: _ViewInputs) -> _ViewOutputs {
+        _ViewOutputs(node: children.first ?? RenderNode(kind: "empty"))
+    }
+}
 extension _VariadicView.Tree: View where Root: _VariadicView_ViewRoot, Content: View {
     public typealias Body = Never
     public static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {

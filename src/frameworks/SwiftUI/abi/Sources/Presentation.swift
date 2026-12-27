@@ -71,6 +71,9 @@ extension Button where Label == Text {
     public init(_ titleKey: LocalizedStringKey, role: ButtonRole?, action: @escaping () -> Void) {
         self.init(role: role, action: action) { Text(titleKey) }
     }
+    @_disfavoredOverload public init<S: StringProtocol>(_ title: S, role: ButtonRole?, action: @escaping () -> Void) {
+        self.init(role: role, action: action) { Text(verbatim: String(title)) }
+    }
 }
 // An alert: while presented, a card is laid over a dimmed presenter, which takes no taps. Any of
 // its buttons ends the presentation; an alert without actions gets OK.

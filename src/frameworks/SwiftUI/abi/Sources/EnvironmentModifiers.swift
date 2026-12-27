@@ -58,6 +58,14 @@ public protocol _GraphInputsModifier {
         return body(_Graph(), inputs)
     }
 }
+extension _EnvironmentKeyWritingModifier: _SceneModifier {
+    public static func _makeScene(modifier: _GraphValue<Self>, inputs: _SceneInputs,
+        body: @escaping (_Graph, _SceneInputs) -> _SceneOutputs) -> _SceneOutputs {
+        var inputs = inputs
+        inputs.environment.write(modifier.value.value, at: modifier.value.keyPath)
+        return body(_Graph(), inputs)
+    }
+}
 @frozen public struct _EnvironmentKeyTransformModifier<Value>: ViewModifier, _GraphInputsModifier {
     public var keyPath: WritableKeyPath<EnvironmentValues, Value>
     public var transform: (inout Value) -> Void
@@ -70,6 +78,14 @@ public protocol _GraphInputsModifier {
     }
     public static func _makeView(modifier: _GraphValue<Self>, inputs: _ViewInputs,
         body: @escaping (_Graph, _ViewInputs) -> _ViewOutputs) -> _ViewOutputs {
+        var inputs = inputs
+        modifier.value.transform(&inputs.environment[keyPath: modifier.value.keyPath])
+        return body(_Graph(), inputs)
+    }
+}
+extension _EnvironmentKeyTransformModifier: _SceneModifier {
+    public static func _makeScene(modifier: _GraphValue<Self>, inputs: _SceneInputs,
+        body: @escaping (_Graph, _SceneInputs) -> _SceneOutputs) -> _SceneOutputs {
         var inputs = inputs
         modifier.value.transform(&inputs.environment[keyPath: modifier.value.keyPath])
         return body(_Graph(), inputs)

@@ -86,13 +86,30 @@ extension View {
         modifier(AccessibilityAttachmentModifier("traits", ""))
     }
 }
+public struct AccessibilityActionKind: Equatable {
+    private let rawValue: UInt8
+    public static let `default` = AccessibilityActionKind(rawValue: 0)
+    public static let escape = AccessibilityActionKind(rawValue: 1)
+    public static let magicTap = AccessibilityActionKind(rawValue: 2)
+}
+
 extension View {
     /// Actions are not offered to any assistive technology here, and their handlers never run.
+    public func accessibilityAction(_ actionKind: AccessibilityActionKind = .default, _ handler: @escaping () -> Void) -> ModifiedContent<Self, AccessibilityAttachmentModifier> {
+        modifier(AccessibilityAttachmentModifier("action", ""))
+    }
     @_disfavoredOverload public func accessibilityAction<S: StringProtocol>(named name: S, _ handler: @escaping () -> Void) -> ModifiedContent<Self, AccessibilityAttachmentModifier> {
         modifier(AccessibilityAttachmentModifier("action", String(name)))
     }
+    public func accessibilityRepresentation<V: View>(@ViewBuilder representation: () -> V) -> some View {
+        _darlingIgnoredModifier(self, "accessibilityRepresentation")
+    }
+    public func accessibilityChildren<V: View>(@ViewBuilder children: () -> V) -> some View {
+        _darlingIgnoredModifier(self, "accessibilityChildren")
+    }
 }
 extension ModifiedContent where Modifier == AccessibilityAttachmentModifier {
+    public func accessibilityAction(_ actionKind: AccessibilityActionKind = .default, _ handler: @escaping () -> Void) -> ModifiedContent<Content, Modifier> { self }
     public func accessibilityAction(named nameKey: LocalizedStringKey, _ handler: @escaping () -> Void) -> ModifiedContent<Content, Modifier> { self }
     public func accessibilityScrollAction(_ handler: @escaping (Edge) -> Void) -> ModifiedContent<Content, Modifier> { self }
     public func accessibilityAddTraits(_ traits: AccessibilityTraits) -> ModifiedContent<Content, Modifier> { self }
