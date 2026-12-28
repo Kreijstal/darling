@@ -198,8 +198,6 @@ extension Form where Content == FormStyleConfiguration.Content {
 /// The header, the content's rows (separated, on a card) and the footer.
 @available(iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0, *)
 public struct Section<Parent, Content, Footer> {
-  @usableFromInline internal var _abiTag: Int = 0
-  @usableFromInline internal init(_abiTag: Int) { _abiUnimplemented("a value of this type") }
   fileprivate var header: Parent
   fileprivate var content: Content
   fileprivate var footer: Footer
