@@ -146,7 +146,21 @@ CLASS_HIERARCHY = {
     "NSNumberFormatter": ["NSFormatter", "NSObject"],
     "NSNibOutletConnector": ["NSNibConnector", "NSObject"],
     "NSNibControlConnector": ["NSNibConnector", "NSObject"],
+    "NSLayoutConstraint": ["NSObject"],
     "NSIBObjectData": ["NSObject"],
+}
+
+LAYOUT_ATTRIBUTES = {
+    "left": 1, "right": 2, "top": 3, "bottom": 4,
+    "leading": 5, "trailing": 6, "width": 7, "height": 8,
+    "centerX": 9, "centerY": 10, "baseline": 11, "lastBaseline": 11,
+    "firstBaseline": 12,
+}
+
+LAYOUT_RELATIONS = {
+    "lessThanOrEqual": -1,
+    "equal": 0,
+    "greaterThanOrEqual": 1,
 }
 
 SYSTEM_MENU_NAMES = {
@@ -207,12 +221,13 @@ TAG_TO_CLASS = {
     "tableColumn": "NSTableColumn",
     "tabViewItem": "NSTabViewItem",
     "numberFormatter": "NSNumberFormatter",
+    "constraint": "NSLayoutConstraint",
 }
 
 NON_OBJECT_TAGS = {
     "rect", "size", "point", "color", "font", "autoresizingMask", "behavior",
     "modifierMask", "windowStyleMask", "windowPositionMask", "connections",
-    "outlet", "action", "binding", "constraints", "constraint", "subviews",
+    "outlet", "action", "binding", "constraints", "subviews",
     "items", "tableColumns", "tabViewItems", "segments", "segment", "image",
     "string", "real", "integer", "boolean", "dictionary", "array", "mutableArray",
     "userDefinedRuntimeAttributes", "userDefinedRuntimeAttribute", "metadata",
@@ -456,7 +471,67 @@ class XibCompiler:
             self.obj_parents.append((uid, parent_uid))
         return uid
 
-    def _encode_object(self, el, parent_uid, window_uid=None):
+    def _encode_constraint(self, el, owner_view_uid):
+        uid = self._get_or_make_uid(el)
+        self._alloc_oid(uid)
+        self._record_connections(el)
+        first_id = el.attrib.get("firstItem")
+        first_uid = self.id_to_uid.get(first_id) if first_id else owner_view_uid
+        if first_uid is None:
+            first_uid = owner_view_uid
+        first_attr = LAYOUT_ATTRIBUTES.get(el.attrib.get("firstAttribute", ""), 0)
+
+        second_id = el.attrib.get("secondItem")
+        second_attr_name = el.attrib.get("secondAttribute")
+        second_uid = None
+        second_attr = 0
+        if second_id:
+            second_uid = self.id_to_uid.get(second_id)
+            second_attr = LAYOUT_ATTRIBUTES.get(second_attr_name or "", 0)
+        elif second_attr_name:
+            second_uid = owner_view_uid
+            second_attr = LAYOUT_ATTRIBUTES.get(second_attr_name, 0)
+
+        fields = {
+            "NSFirstItem": first_uid,
+            "NSFirstAttribute": first_attr,
+            "NSFirstAttributeV2": first_attr,
+            "NSRelation": LAYOUT_RELATIONS.get(el.attrib.get("relation", "equal"), 0),
+            "NSShouldBeArchived": True,
+        }
+        if second_uid is not None:
+            fields["NSSecondItem"] = second_uid
+            fields["NSSecondAttribute"] = second_attr
+            fields["NSSecondAttributeV2"] = second_attr
+
+        mult_str = el.attrib.get("multiplier")
+        if mult_str:
+            if ":" in mult_str:
+                parts = mult_str.split(":", 1)
+                denom = parse_float(parts[1], 1.0)
+                fields["NSMultiplier"] = parse_float(parts[0], 1.0) / (denom if denom != 0 else 1.0)
+            else:
+                fields["NSMultiplier"] = parse_float(mult_str, 1.0)
+
+        const_str = el.attrib.get("constant")
+        if const_str in ("standard", "symbolic"):
+            fields["NSSymbolicConstant"] = self.ar.ref_str("NSSpace")
+        elif const_str is not None:
+            cval = parse_float(const_str, 0.0)
+            fields["NSConstant"] = cval
+            fields["NSConstantV2"] = cval
+
+        if "priority" in el.attrib:
+            fields["NSPriority"] = parse_float(el.attrib["priority"], 1000.0)
+        if "identifier" in el.attrib:
+            fields["NSLayoutIdentifier"] = self.ar.ref_str(el.attrib["identifier"])
+
+        self.ar.fill(uid, "NSLayoutConstraint", CLASS_HIERARCHY["NSLayoutConstraint"], fields)
+        if owner_view_uid is not None:
+            self.obj_parents.append((uid, owner_view_uid))
+        return uid
+
+    def _encode_object(self, el, parent_uid, window_uid=None, superview_uid=None):
         tag = el.tag
         if tag in NON_OBJECT_TAGS:
             return None
@@ -619,26 +694,41 @@ class XibCompiler:
         if tag.endswith("Cell"):
             return self._encode_cell(el, parent_uid)
 
+        if tag == "constraint":
+            return self._encode_constraint(el, superview_uid or parent_uid)
+
         # Generic NSView / NSControl / container views
         base_cls = TAG_TO_CLASS.get(tag, "NSView")
         custom_cls = el.attrib.get("customClass")
-        fields = self._encode_view_common(el, superview_uid=parent_uid if parent_uid != window_uid else None, window_uid=window_uid)
+        fields = self._encode_view_common(el, superview_uid=superview_uid, window_uid=window_uid)
 
         # Child subviews
         subview_uids = []
         svs = find_child(el, "subviews")
         if svs is not None:
             for sv in svs:
-                if sv.tag in TAG_TO_CLASS:
-                    su = self._encode_object(sv, uid, window_uid=window_uid)
+                if sv.tag in TAG_TO_CLASS and sv.tag != "constraint":
+                    su = self._encode_object(sv, uid, window_uid=window_uid, superview_uid=uid)
                     if su is not None:
                         subview_uids.append(su)
+
+        # Auto Layout constraints on this view
+        cons_el = find_child(el, "constraints")
+        if cons_el is not None:
+            con_uids = []
+            for con in cons_el:
+                if con.tag == "constraint":
+                    cu = self._encode_constraint(con, uid)
+                    if cu is not None:
+                        con_uids.append(cu)
+            if con_uids:
+                fields["NSViewConstraints"] = self.ar.ref_array(con_uids, mutable=True)
 
         # Special container handling
         if tag == "box":
             cv_el = find_child(el, "view", "contentView")
             if cv_el is not None:
-                cv_uid = self._encode_object(cv_el, uid, window_uid=window_uid)
+                cv_uid = self._encode_object(cv_el, uid, window_uid=window_uid, superview_uid=uid)
                 fields["NSContentView"] = cv_uid
                 if cv_uid not in subview_uids:
                     subview_uids.append(cv_uid)
@@ -655,13 +745,13 @@ class XibCompiler:
         elif tag == "scrollView":
             clip_el = find_child(el, "clipView")
             if clip_el is not None:
-                clip_uid = self._encode_object(clip_el, uid, window_uid=window_uid)
+                clip_uid = self._encode_object(clip_el, uid, window_uid=window_uid, superview_uid=uid)
                 fields["NSContentView"] = clip_uid
                 if clip_uid not in subview_uids:
                     subview_uids.append(clip_uid)
             for sc in el:
                 if sc.tag == "scroller":
-                    sc_uid = self._encode_object(sc, uid, window_uid=window_uid)
+                    sc_uid = self._encode_object(sc, uid, window_uid=window_uid, superview_uid=uid)
                     if sc.attrib.get("key") == "horizontalScroller":
                         fields["NSHScroller"] = sc_uid
                     elif sc.attrib.get("key") == "verticalScroller":
@@ -670,8 +760,7 @@ class XibCompiler:
                         subview_uids.append(sc_uid)
             hv_el = find_child(el, "tableHeaderView")
             if hv_el is not None:
-                hv_uid = self._encode_object(hv_el, uid, window_uid=window_uid)
-                fields["NSHeaderClipView"] = hv_uid
+                self._encode_object(hv_el, uid, window_uid=window_uid, superview_uid=uid)
             fields["NSsFlags"] = 0x10 | 0x20  # has vertical & horizontal scrollers
 
         elif tag == "clipView":
@@ -688,7 +777,7 @@ class XibCompiler:
             if doc_el is not None:
                 doc_uid = self.id_to_uid.get(doc_el.attrib.get("id"))
                 if doc_uid is None or self.ar.objects[doc_uid.data] == {}:
-                    doc_uid = self._encode_object(doc_el, uid, window_uid=window_uid)
+                    doc_uid = self._encode_object(doc_el, uid, window_uid=window_uid, superview_uid=uid)
                 fields["NSDocView"] = doc_uid
                 if doc_uid not in subview_uids:
                     subview_uids.append(doc_uid)
