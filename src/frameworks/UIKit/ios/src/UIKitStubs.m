@@ -481,3 +481,121 @@ UIKIT_STUB_FORWARDING
 
 @interface UIEditMenuConfiguration : NSObject @end
 @implementation UIEditMenuConfiguration UIKIT_STUB_FORWARDING @end
+
+@interface UIApplicationShortcutIcon : NSObject @end
+@implementation UIApplicationShortcutIcon
++ (instancetype)iconWithType:(NSInteger)type { return [[self alloc] init]; }
++ (instancetype)iconWithTemplateImageName:(NSString *)templateImageName { return [[self alloc] init]; }
++ (instancetype)iconWithSystemImageName:(NSString *)systemImageName { return [[self alloc] init]; }
+UIKIT_STUB_FORWARDING
+@end
+
+@interface UIApplicationShortcutItem : NSObject <NSCopying, NSMutableCopying> {
+	NSString *_type;
+	NSString *_localizedTitle;
+	NSString *_localizedSubtitle;
+	UIApplicationShortcutIcon *_icon;
+	NSDictionary *_userInfo;
+	id _targetContentIdentifier;
+}
+@property (nonatomic, copy) NSString *type;
+@property (nonatomic, copy) NSString *localizedTitle;
+@property (nonatomic, copy, nullable) NSString *localizedSubtitle;
+@property (nonatomic, copy, nullable) UIApplicationShortcutIcon *icon;
+@property (nonatomic, copy, nullable) NSDictionary *userInfo;
+@property (nonatomic, copy, nullable) id targetContentIdentifier;
+- (instancetype)initWithType:(NSString *)type
+              localizedTitle:(NSString *)localizedTitle
+           localizedSubtitle:(nullable NSString *)localizedSubtitle
+                        icon:(nullable UIApplicationShortcutIcon *)icon
+                    userInfo:(nullable NSDictionary *)userInfo;
+- (instancetype)initWithType:(NSString *)type localizedTitle:(NSString *)localizedTitle;
+@end
+
+@implementation UIApplicationShortcutItem
+@synthesize type = _type, localizedTitle = _localizedTitle, localizedSubtitle = _localizedSubtitle,
+            icon = _icon, userInfo = _userInfo, targetContentIdentifier = _targetContentIdentifier;
+- (instancetype)initWithType:(NSString *)type
+              localizedTitle:(NSString *)localizedTitle
+           localizedSubtitle:(nullable NSString *)localizedSubtitle
+                        icon:(nullable UIApplicationShortcutIcon *)icon
+                    userInfo:(nullable NSDictionary *)userInfo
+{
+	if ((self = [super init])) {
+		_type = [type copy];
+		_localizedTitle = [localizedTitle copy];
+		_localizedSubtitle = [localizedSubtitle copy];
+		_icon = icon;
+		_userInfo = [userInfo copy];
+	}
+	return self;
+}
+- (instancetype)initWithType:(NSString *)type localizedTitle:(NSString *)localizedTitle
+{
+	return [self initWithType:type localizedTitle:localizedTitle localizedSubtitle:nil icon:nil userInfo:nil];
+}
+- (id)copyWithZone:(NSZone *)zone { return self; }
+- (id)mutableCopyWithZone:(NSZone *)zone
+{
+	return [[UIApplicationShortcutItem alloc] initWithType:_type localizedTitle:_localizedTitle localizedSubtitle:_localizedSubtitle icon:_icon userInfo:_userInfo];
+}
+UIKIT_STUB_FORWARDING
+@end
+
+@interface UIMutableApplicationShortcutItem : UIApplicationShortcutItem @end
+@implementation UIMutableApplicationShortcutItem UIKIT_STUB_FORWARDING @end
+
+@interface UIApplication (ShortcutItems)
+@property (nonatomic, copy, nullable) NSArray<UIApplicationShortcutItem *> *shortcutItems;
+@end
+@implementation UIApplication (ShortcutItems)
+static NSArray<UIApplicationShortcutItem *> *sShortcutItems;
+- (NSArray<UIApplicationShortcutItem *> *)shortcutItems { return sShortcutItems; }
+- (void)setShortcutItems:(NSArray<UIApplicationShortcutItem *> *)items { sShortcutItems = [items copy]; }
+@end
+
+@interface UITraitHorizontalSizeClass : NSObject @end
+@implementation UITraitHorizontalSizeClass UIKIT_STUB_FORWARDING @end
+
+@interface UITraitVerticalSizeClass : NSObject @end
+@implementation UITraitVerticalSizeClass UIKIT_STUB_FORWARDING @end
+
+@interface UITraitUserInterfaceStyle : NSObject @end
+@implementation UITraitUserInterfaceStyle UIKIT_STUB_FORWARDING @end
+
+@interface UIFocusHaloEffect : NSObject @end
+@implementation UIFocusHaloEffect UIKIT_STUB_FORWARDING @end
+
+@interface UIPopoverPresentationController : NSObject @end
+@implementation UIPopoverPresentationController UIKIT_STUB_FORWARDING @end
+
+@interface UIPopoverBackgroundView : UIView @end
+@implementation UIPopoverBackgroundView UIKIT_STUB_FORWARDING @end
+
+@interface UIBackgroundConfiguration : NSObject <NSCopying> @end
+@implementation UIBackgroundConfiguration
++ (instancetype)clearConfiguration { return [[self alloc] init]; }
++ (instancetype)listPlainCellConfiguration { return [[self alloc] init]; }
++ (instancetype)listGroupedCellConfiguration { return [[self alloc] init]; }
++ (instancetype)listSidebarCellConfiguration { return [[self alloc] init]; }
+- (id)copyWithZone:(NSZone *)zone { return self; }
+UIKIT_STUB_FORWARDING
+@end
+
+@interface UISearchTextField : UITextField @end
+@implementation UISearchTextField UIKIT_STUB_FORWARDING @end
+
+@interface UIMarkupTextPrintFormatter : NSObject @end
+@implementation UIMarkupTextPrintFormatter UIKIT_STUB_FORWARDING @end
+
+@interface UIHoverStyle : NSObject @end
+@implementation UIHoverStyle UIKIT_STUB_FORWARDING @end
+
+@interface UICollectionViewCompositionalLayout : UICollectionViewLayout @end
+@implementation UICollectionViewCompositionalLayout UIKIT_STUB_FORWARDING @end
+
+@interface UIPrintPaper : NSObject @end
+@implementation UIPrintPaper UIKIT_STUB_FORWARDING @end
+
+@interface UIPrintPageRenderer : NSObject @end
+@implementation UIPrintPageRenderer UIKIT_STUB_FORWARDING @end
