@@ -23,7 +23,6 @@
 #if !TARGET_OS_IPHONE
 #include <AudioToolbox/AudioHardwareService.h>
 #include <CoreServices/CoreServices.h>
-#include <CarbonCore/Components.h>
 #endif
 
 // OpenAL expects this

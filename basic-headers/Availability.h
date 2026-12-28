@@ -183,6 +183,8 @@
 #define __MAC_13_3           130300
 #define __MAC_13_4           130400
 #define __MAC_13_5           130500
+#define __MAC_14_0           140000
+#define __MAC_15_0           150000
 /* __MAC_NA is not defined to a value but is uses as a token by macros to indicate that the API is unavailable */
 
 #define __IPHONE_2_0      20000

@@ -81,6 +81,7 @@ extern AVMetadataObjectType const AVMetadataObjectTypeDataMatrixCode;
 
 @property (readonly) NSArray<NSDictionary *> *corners;
 @property (readonly, nullable) NSString *stringValue;
+@property (readonly, nullable) id descriptor;
 
 @end
 

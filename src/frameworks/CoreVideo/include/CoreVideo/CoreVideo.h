@@ -26,6 +26,7 @@
 
 #include <CoreVideo/CVReturn.h>
 #include <CoreVideo/CVBase.h>
+#include <IOSurface/IOSurface.h>
 
 #if !TARGET_OS_IPHONE
 #include <CoreVideo/CVDisplayLink.h>
