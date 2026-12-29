@@ -97,6 +97,10 @@ NSString *const UIApplicationWillChangeStatusBarOrientationNotification = @"UIAp
 NSString *const UIApplicationDidChangeStatusBarOrientationNotification = @"UIApplicationDidChangeStatusBarOrientationNotification";
 NSString *const UIApplicationUserDidTakeScreenshotNotification = @"UIApplicationUserDidTakeScreenshotNotification";
 
+NSString *const UIScreenDidConnectNotification = @"UIScreenDidConnectNotification";
+NSString *const UIScreenDidDisconnectNotification = @"UIScreenDidDisconnectNotification";
+NSString *const UIScreenModeDidChangeNotification = @"UIScreenModeDidChangeNotification";
+
 NSString *const UITextFieldTextDidBeginEditingNotification = @"UITextFieldTextDidBeginEditingNotification";
 NSString *const UITextFieldTextDidChangeNotification = @"UITextFieldTextDidChangeNotification";
 NSString *const UITextFieldTextDidEndEditingNotification = @"UITextFieldTextDidEndEditingNotification";

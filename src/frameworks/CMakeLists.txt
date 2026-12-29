@@ -129,8 +129,6 @@ if (COMPONENT_gui)
 	# OpenCL uses the host's ICD loader, reached through mldr.
 	darling_add_unit(fw-OpenCL OpenCL)
 	if (DARLING_IOS)
-		add_subdirectory(MobileCoreServices)
-		add_subdirectory(BackgroundTasks)
 		add_subdirectory(SafariServices/ios)
 		# Needs a host Swift compiler (cmake/swift_ios.cmake); skips itself otherwise.
 		add_subdirectory(SwiftUI)

@@ -69,6 +69,7 @@ add_framework(UIKit
         src/UISearchController.m
         src/UILocalNotification.m
         src/UIDiffableDataSource.m
+        src/UIDocumentBrowserViewController.m
         src/UIAssetCatalog.c
         ${LZFSE_DIR}/lzfse_decode.c
         ${LZFSE_DIR}/lzfse_decode_base.c
