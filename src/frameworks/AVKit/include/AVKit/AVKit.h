@@ -26,6 +26,24 @@
 
 #import <AVKit/AVPictureInPictureController.h>
 
+#if TARGET_OS_IPHONE
+#import <UIKit/UIView.h>
+#import <UIKit/UIColor.h>
+NS_ASSUME_NONNULL_BEGIN
+@class AVRoutePickerView;
+@protocol AVRoutePickerViewDelegate <NSObject>
+@optional
+- (void)routePickerViewWillBeginPresentingRoutes:(AVRoutePickerView *)routePickerView;
+- (void)routePickerViewDidEndPresentingRoutes:(AVRoutePickerView *)routePickerView;
+@end
+@interface AVRoutePickerView : UIView
+@property (nonatomic, weak, nullable) id<AVRoutePickerViewDelegate> delegate;
+@property (nonatomic, strong, null_resettable) UIColor *activeTintColor;
+@property (nonatomic) BOOL prioritizesVideoDevices;
+@end
+NS_ASSUME_NONNULL_END
+#endif
+
 /* The rest is macOS's AVKit: its views are AppKit's. */
 #if !TARGET_OS_IPHONE
 
