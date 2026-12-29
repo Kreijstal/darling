@@ -29,15 +29,23 @@
 - (instancetype)initWithImage:(UIImage *)image
 {
 	CGSize size = image != nil ? [image size] : CGSizeZero;
-	if ((self = [self initWithFrame:CGRectMake(0, 0, size.width, size.height)]))
+	if ((self = [super initWithFrame:CGRectMake(0, 0, size.width, size.height)])) {
+		[self setUserInteractionEnabled:NO];
+		_uikitImageAlpha = 1;
 		_image = image;
+	}
 	return self;
 }
 
 - (instancetype)initWithImage:(UIImage *)image highlightedImage:(UIImage *)highlightedImage
 {
-	if ((self = [self initWithImage:image]))
+	CGSize size = image != nil ? [image size] : CGSizeZero;
+	if ((self = [super initWithFrame:CGRectMake(0, 0, size.width, size.height)])) {
+		[self setUserInteractionEnabled:NO];
+		_uikitImageAlpha = 1;
+		_image = image;
 		_highlightedImage = highlightedImage;
+	}
 	return self;
 }
 

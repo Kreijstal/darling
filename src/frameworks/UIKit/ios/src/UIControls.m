@@ -845,13 +845,13 @@ static void UIKitSetForState(NSMutableDictionary *values, id value, UIControlSta
 	[self setNeedsDisplay:YES];
 }
 
-- (void)setTitle:(NSString *)title forSegmentAtIndex:(NSUInteger)index { [self segmentAtIndex:index]->title = [title copy]; [self setNeedsDisplay:YES]; }
-- (NSString *)titleForSegmentAtIndex:(NSUInteger)index { return [self segmentAtIndex:index]->title; }
-- (void)setImage:(UIImage *)image forSegmentAtIndex:(NSUInteger)index { [self segmentAtIndex:index]->image = image; [self setNeedsDisplay:YES]; }
-- (UIImage *)imageForSegmentAtIndex:(NSUInteger)index { return [self segmentAtIndex:index]->image; }
-- (void)setEnabled:(BOOL)enabled forSegmentAtIndex:(NSUInteger)index { [self segmentAtIndex:index]->disabled = !enabled; [self setNeedsDisplay:YES]; }
-- (BOOL)isEnabledForSegmentAtIndex:(NSUInteger)index { return ![self segmentAtIndex:index]->disabled; }
-- (void)setWidth:(CGFloat)width forSegmentAtIndex:(NSUInteger)index { [self segmentAtIndex:index]->width = width; [self setNeedsDisplay:YES]; }
+- (void)setTitle:(NSString *)title forSegmentAtIndex:(NSUInteger)index { UIKitSegment *seg = [self segmentAtIndex:index]; if (!seg) return; seg->title = [title copy]; [self setNeedsDisplay:YES]; }
+- (NSString *)titleForSegmentAtIndex:(NSUInteger)index { UIKitSegment *seg = [self segmentAtIndex:index]; return seg ? seg->title : nil; }
+- (void)setImage:(UIImage *)image forSegmentAtIndex:(NSUInteger)index { UIKitSegment *seg = [self segmentAtIndex:index]; if (!seg) return; seg->image = image; [self setNeedsDisplay:YES]; }
+- (UIImage *)imageForSegmentAtIndex:(NSUInteger)index { UIKitSegment *seg = [self segmentAtIndex:index]; return seg ? seg->image : nil; }
+- (void)setEnabled:(BOOL)enabled forSegmentAtIndex:(NSUInteger)index { UIKitSegment *seg = [self segmentAtIndex:index]; if (!seg) return; seg->disabled = !enabled; [self setNeedsDisplay:YES]; }
+- (BOOL)isEnabledForSegmentAtIndex:(NSUInteger)index { UIKitSegment *seg = [self segmentAtIndex:index]; return seg ? !seg->disabled : NO; }
+- (void)setWidth:(CGFloat)width forSegmentAtIndex:(NSUInteger)index { UIKitSegment *seg = [self segmentAtIndex:index]; if (!seg) return; seg->width = width; [self setNeedsDisplay:YES]; }
 
 - (NSRect)rectForSegment:(NSUInteger)index
 {

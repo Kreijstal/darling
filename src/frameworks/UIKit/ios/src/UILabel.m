@@ -23,11 +23,15 @@
 @implementation UILabel {
 	NSLineBreakMode _lineBreakMode;
 	NSInteger _numberOfLines;
+	NSInteger _baselineAdjustment;
 	UIColor *_highlightedTextColor;
 	BOOL _highlighted;
 	BOOL _disabled;
 	NSAttributedString *_attributedText;
 }
+
+- (NSInteger)baselineAdjustment { return _baselineAdjustment; }
+- (void)setBaselineAdjustment:(NSInteger)adjustment { _baselineAdjustment = adjustment; [self setNeedsDisplay:YES]; }
 
 @synthesize adjustsFontSizeToFitWidth = _adjustsFontSizeToFitWidth;
 @synthesize minimumFontSize = _minimumFontSize;

@@ -100,3 +100,18 @@
 }
 
 @end
+
+@interface SFAuthenticationSession : NSObject
+- (instancetype)initWithURL:(NSURL *)URL callbackURLScheme:(NSString *)callbackURLScheme completionHandler:(void (^)(NSURL *, NSError *))completionHandler;
+- (BOOL)start;
+- (void)cancel;
+@end
+
+@implementation SFAuthenticationSession
+- (instancetype)initWithURL:(NSURL *)URL callbackURLScheme:(NSString *)callbackURLScheme completionHandler:(void (^)(NSURL *, NSError *))completionHandler
+{
+    return [super init];
+}
+- (BOOL)start { return NO; }
+- (void)cancel {}
+@end

@@ -320,7 +320,11 @@ static void UIKitDrawPickerText(id text, NSRect cell, CGFloat distance)
  * one step later, below one step earlier. */
 @implementation UIDatePicker {
 	NSDate *_date;
+	UIColor *_textColor;
 }
+
+- (UIColor *)textColor { return _textColor; }
+- (void)setTextColor:(UIColor *)color { _textColor = color; [self setNeedsDisplay:YES]; }
 
 @synthesize datePickerMode = _datePickerMode;
 @synthesize minimumDate = _minimumDate;

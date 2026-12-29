@@ -599,3 +599,54 @@ UIKIT_STUB_FORWARDING
 
 @interface UIPrintPageRenderer : NSObject @end
 @implementation UIPrintPageRenderer UIKIT_STUB_FORWARDING @end
+
+@interface UITableViewRowAction : NSObject <NSCopying>
+@property (nonatomic, readonly) NSInteger style;
+@property (nonatomic, copy) NSString *title;
+@property (nonatomic, copy) UIColor *backgroundColor;
+@property (nonatomic, copy) UIVisualEffect *backgroundEffect;
+@end
+@implementation UITableViewRowAction
++ (instancetype)rowActionWithStyle:(NSInteger)style title:(NSString *)title handler:(void (^)(UITableViewRowAction *, NSIndexPath *))handler {
+    UITableViewRowAction *a = [[self alloc] init];
+    a->_style = style;
+    a->_title = [title copy];
+    return a;
+}
+- (id)copyWithZone:(NSZone *)zone { return self; }
+UIKIT_STUB_FORWARDING
+@end
+
+@interface UIDocumentMenuViewController : UIViewController @end
+@implementation UIDocumentMenuViewController UIKIT_STUB_FORWARDING @end
+
+static char kUIKitA11yLabelKey;
+static char kUIKitA11yHintKey;
+static char kUIKitA11yValueKey;
+static char kUIKitA11yIdentKey;
+static char kUIKitA11yElemKey;
+static char kUIKitA11yTraitsKey;
+static char kUIKitA11yHiddenKey;
+static char kUIKitA11yModalKey;
+static char kUIKitA11yLangKey;
+
+@implementation NSObject (UIKitAccessibilitySupport)
+- (NSString *)accessibilityLabel { return objc_getAssociatedObject(self, &kUIKitA11yLabelKey); }
+- (void)setAccessibilityLabel:(NSString *)v { objc_setAssociatedObject(self, &kUIKitA11yLabelKey, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (NSString *)accessibilityHint { return objc_getAssociatedObject(self, &kUIKitA11yHintKey); }
+- (void)setAccessibilityHint:(NSString *)v { objc_setAssociatedObject(self, &kUIKitA11yHintKey, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (NSString *)accessibilityValue { return objc_getAssociatedObject(self, &kUIKitA11yValueKey); }
+- (void)setAccessibilityValue:(NSString *)v { objc_setAssociatedObject(self, &kUIKitA11yValueKey, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (NSString *)accessibilityIdentifier { return objc_getAssociatedObject(self, &kUIKitA11yIdentKey); }
+- (void)setAccessibilityIdentifier:(NSString *)v { objc_setAssociatedObject(self, &kUIKitA11yIdentKey, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+- (BOOL)isAccessibilityElement { return [objc_getAssociatedObject(self, &kUIKitA11yElemKey) boolValue]; }
+- (void)setIsAccessibilityElement:(BOOL)v { objc_setAssociatedObject(self, &kUIKitA11yElemKey, @(v), OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (uint64_t)accessibilityTraits { return [objc_getAssociatedObject(self, &kUIKitA11yTraitsKey) unsignedLongLongValue]; }
+- (void)setAccessibilityTraits:(uint64_t)v { objc_setAssociatedObject(self, &kUIKitA11yTraitsKey, @(v), OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (BOOL)accessibilityElementsHidden { return [objc_getAssociatedObject(self, &kUIKitA11yHiddenKey) boolValue]; }
+- (void)setAccessibilityElementsHidden:(BOOL)v { objc_setAssociatedObject(self, &kUIKitA11yHiddenKey, @(v), OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (BOOL)accessibilityViewIsModal { return [objc_getAssociatedObject(self, &kUIKitA11yModalKey) boolValue]; }
+- (void)setAccessibilityViewIsModal:(BOOL)v { objc_setAssociatedObject(self, &kUIKitA11yModalKey, @(v), OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
+- (NSString *)accessibilityLanguage { return objc_getAssociatedObject(self, &kUIKitA11yLangKey); }
+- (void)setAccessibilityLanguage:(NSString *)v { objc_setAssociatedObject(self, &kUIKitA11yLangKey, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
+@end

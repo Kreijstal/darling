@@ -4,6 +4,7 @@
 @_exported import UIKit
 import Foundation
 import ObjectiveC
+import UniformTypeIdentifiers
 
 // MARK: - IndexPath
 
@@ -56,6 +57,57 @@ public func UIApplicationMain(
 
 extension UIApplication {
     public static let openNotificationSettingsURLString: String = "app-settings:notifications"
+}
+
+extension UIDeviceOrientation {
+    public var isPortrait: Bool {
+        self == .portrait || self == .portraitUpsideDown
+    }
+    public var isLandscape: Bool {
+        self == .landscapeLeft || self == .landscapeRight
+    }
+    public var isFlat: Bool {
+        self == .faceUp || self == .faceDown
+    }
+    public var isValidInterfaceOrientation: Bool {
+        isPortrait || isLandscape
+    }
+}
+
+public struct UIAccessibility {
+    public static var isVoiceOverRunning: Bool { false }
+    public static var isReduceTransparencyEnabled: Bool { false }
+    public static var isReduceMotionEnabled: Bool { false }
+    public static var isBoldTextEnabled: Bool { false }
+    public static func post(notification: UIAccessibility.Notification, argument: Any?) {}
+    public typealias Notification = UIAccessibilityNotifications
+}
+
+extension CGSize {
+    public func equalTo(_ size: CGSize) -> Bool {
+        CGSizeEqualToSize(self, size)
+    }
+}
+
+extension NSFontSymbolicTraits {
+    public static var traitItalic: NSFontSymbolicTraits { NSFontSymbolicTraits(rawValue: 1 << 0) }
+    public static var traitBold: NSFontSymbolicTraits { NSFontSymbolicTraits(rawValue: 1 << 1) }
+    public static var traitExpanded: NSFontSymbolicTraits { NSFontSymbolicTraits(rawValue: 1 << 5) }
+    public static var traitCondensed: NSFontSymbolicTraits { NSFontSymbolicTraits(rawValue: 1 << 6) }
+    public static var traitMonoSpace: NSFontSymbolicTraits { NSFontSymbolicTraits(rawValue: 1 << 10) }
+    public static var traitVertical: NSFontSymbolicTraits { NSFontSymbolicTraits(rawValue: 1 << 11) }
+    public static var traitUIOptimized: NSFontSymbolicTraits { NSFontSymbolicTraits(rawValue: 1 << 12) }
+    public static var traitTightLeading: NSFontSymbolicTraits { NSFontSymbolicTraits(rawValue: 1 << 15) }
+    public static var traitLooseLeading: NSFontSymbolicTraits { NSFontSymbolicTraits(rawValue: 1 << 16) }
+}
+
+extension NSLayoutConstraint {
+    public typealias Axis = UILayoutConstraintAxis
+}
+
+extension UTTypeReference {
+    public static var item: UTTypeReference { UTTypeItem }
+    public static var folder: UTTypeReference { UTTypeFolder }
 }
 
 // MARK: - Numeric raw-representable helpers (UIWindow.Level, UILayoutPriority)

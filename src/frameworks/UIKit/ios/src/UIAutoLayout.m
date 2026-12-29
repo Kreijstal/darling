@@ -252,6 +252,10 @@ void UIKitUpdateSafeAreas(void)
 
 #pragma mark - Intrinsic sizes
 
+@interface UILabel (UIKitTextSizing)
+- (CGSize)uikitTextSizeForWidth:(CGFloat)width;
+@end
+
 @implementation UILabel (UIConstraintBasedLayout)
 
 - (NSSize)intrinsicContentSize
@@ -261,7 +265,7 @@ void UIKitUpdateSafeAreas(void)
 		width = [self preferredMaxLayoutWidth];
 	if (width <= 0)
 		width = CGFLOAT_MAX;
-	CGSize size = [self sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)];
+	CGSize size = [self uikitTextSizeForWidth:width];
 	return NSMakeSize(ceil(size.width), ceil(size.height));
 }
 
