@@ -23,6 +23,12 @@
 #include <CoreMedia/CMBase.h>
 #include <CoreMedia/CMTime.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#pragma pack(push, 4)
+
 typedef struct {
 	CMTime start;
 	CMTime duration;

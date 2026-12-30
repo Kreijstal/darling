@@ -21,13 +21,21 @@
 #include <AVFAudio/AVAudioMixing.h>
 #include <AVFAudio/AVAudioNode.h>
 
-@class AVAudioPCMBuffer, AVAudioTime;
+@class AVAudioPCMBuffer, AVAudioTime, AVAudioFile;
 
 typedef NS_OPTIONS(NSUInteger, AVAudioPlayerNodeBufferOptions) {
 	AVAudioPlayerNodeBufferLoops = 1UL << 0,
 	AVAudioPlayerNodeBufferInterrupts = 1UL << 1,
 	AVAudioPlayerNodeBufferInterruptsAtLoop = 1UL << 2
 };
+
+typedef NS_ENUM(NSInteger, AVAudioPlayerNodeCompletionCallbackType) {
+	AVAudioPlayerNodeCompletionDataConsumed = 0,
+	AVAudioPlayerNodeCompletionDataRendered = 1,
+	AVAudioPlayerNodeCompletionDataPlayedBack = 2
+};
+
+typedef void (^AVAudioPlayerNodeCompletionHandler)(AVAudioPlayerNodeCompletionCallbackType callbackType);
 
 // Plays float32 PCM buffers through an AVAudioEngine. The engine applies the volume; pan, rate
 // and the 3D mixing properties are stored and clamped to their documented ranges, but nothing
@@ -51,11 +59,21 @@ NS_ASSUME_NONNULL_BEGIN
 }
 
 - (void)scheduleBuffer:(AVAudioPCMBuffer *)buffer completionHandler:(AVAudioNodeCompletionHandler __nullable)completionHandler;
+- (void)scheduleBuffer:(AVAudioPCMBuffer *)buffer completionCallbackType:(AVAudioPlayerNodeCompletionCallbackType)callbackType completionHandler:(AVAudioPlayerNodeCompletionHandler __nullable)completionHandler;
 - (void)scheduleBuffer:(AVAudioPCMBuffer *)buffer atTime:(AVAudioTime * __nullable)when
 	options:(AVAudioPlayerNodeBufferOptions)options completionHandler:(AVAudioNodeCompletionHandler __nullable)completionHandler;
+- (void)scheduleBuffer:(AVAudioPCMBuffer *)buffer atTime:(AVAudioTime * __nullable)when
+	options:(AVAudioPlayerNodeBufferOptions)options completionCallbackType:(AVAudioPlayerNodeCompletionCallbackType)callbackType completionHandler:(AVAudioPlayerNodeCompletionHandler __nullable)completionHandler;
+- (void)scheduleFile:(AVAudioFile *)file atTime:(AVAudioTime * __nullable)when completionHandler:(AVAudioNodeCompletionHandler __nullable)completionHandler;
+- (void)scheduleSegment:(AVAudioFile *)file startingFrame:(AVAudioFramePosition)startFrame frameCount:(AVAudioFrameCount)numberFrames atTime:(AVAudioTime * __nullable)when completionHandler:(AVAudioNodeCompletionHandler __nullable)completionHandler;
+- (void)scheduleSegment:(AVAudioFile *)file startingFrame:(AVAudioFramePosition)startFrame frameCount:(AVAudioFrameCount)numberFrames atTime:(AVAudioTime * __nullable)when completionCallbackType:(AVAudioPlayerNodeCompletionCallbackType)callbackType completionHandler:(AVAudioPlayerNodeCompletionHandler __nullable)completionHandler;
+- (void)prepareWithFrameCount:(AVAudioFrameCount)frameCount;
 - (void)play;
+- (void)playAtTime:(AVAudioTime * __nullable)when;
 - (void)pause;
 - (void)stop;
+- (nullable AVAudioTime *)nodeTimeForPlayerTime:(AVAudioTime *)playerTime;
+- (nullable AVAudioTime *)playerTimeForNodeTime:(AVAudioTime *)nodeTime;
 
 @property (nonatomic, readonly, getter=isPlaying) BOOL playing;
 
