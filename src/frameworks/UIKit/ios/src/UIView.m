@@ -267,8 +267,7 @@ static BOOL sQuietFrameChange;
 	if (old.width != size.width || old.height != size.height) {
 		if (_uiNeedsDisplayOnBoundsChange)
 			[self setNeedsDisplay:YES];
-		_uiNeedsLayout = YES;
-		[self layoutIfNeeded];
+		[self setNeedsLayout];
 	}
 }
 

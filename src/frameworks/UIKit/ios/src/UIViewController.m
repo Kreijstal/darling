@@ -63,6 +63,7 @@ UIViewController *UIKitViewControllerForView(UIView *view)
 	UIBarButtonItem *_editButtonItem;
 	BOOL _editing;
 	BOOL _appeared;
+	BOOL _viewDidLoad;
 	NSArray<NSView *> *_coveredViews;
 }
 
@@ -148,12 +149,15 @@ UIViewController *UIKitViewControllerForView(UIView *view)
 		[self loadView];
 		if (_view == nil)
 			_view = [[UIView alloc] initWithFrame:[[UIScreen mainScreen] applicationFrame]];
+	}
+	if (!_viewDidLoad) {
+		_viewDidLoad = YES;
+		UIKitSetViewController(_view, self);
 		[self uikitUpdateLayoutGuides];
 		[self uikitPerformSeguesOnLoad:YES];
-		UIKitSetViewController(_view, self);
 		[self viewDidLoad];
 	} else if (UIKitViewControllerForView(_view) != self) {
-		/* A view archived with the controller, or assigned to its ivar directly. */
+		/* A view assigned to its ivar directly. */
 		UIKitSetViewController(_view, self);
 	}
 	return _view;
@@ -221,8 +225,10 @@ UIViewController *UIKitViewControllerForView(UIView *view)
 {
 	if (view == _view)
 		return;
-	if (view == nil && _view != nil)
+	if (view == nil && _view != nil) {
+		_viewDidLoad = NO;
 		[self viewDidUnload];
+	}
 	_view = view;
 	UIKitSetViewController(view, self);
 }

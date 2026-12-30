@@ -726,6 +726,16 @@ static char UIKitSelectionSegueKey;
 		[self setTableHeaderView:[coder decodeObjectForKey:@"UITableHeaderView"]];
 	if ([coder containsValueForKey:@"UITableFooterView"])
 		[self setTableFooterView:[coder decodeObjectForKey:@"UITableFooterView"]];
+	NSDictionary *protoMap = [coder decodeObjectForKey:@"UITableViewCellPrototypeNibMap"];
+	if ([protoMap isKindOfClass:[NSDictionary class]]) {
+		for (NSString *reuseId in protoMap) {
+			id entry = [protoMap objectForKey:reuseId];
+			if ([entry isKindOfClass:[UINib class]])
+				[self registerNib:(UINib *)entry forCellReuseIdentifier:reuseId];
+			else if ([entry isKindOfClass:[NSData class]])
+				[self registerNib:[UINib nibWithData:(NSData *)entry bundle:UIKitNibBundle(coder)] forCellReuseIdentifier:reuseId];
+		}
+	}
 }
 
 - (instancetype)initWithFrame:(CGRect)frame

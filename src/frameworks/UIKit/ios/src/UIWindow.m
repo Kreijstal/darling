@@ -125,6 +125,7 @@ static void UIKitWindowBecomeKey(UIWindow *window)
 - (void)orderFront:(id)sender
 {
 	[super setHidden:NO];
+	[self uikitAttachRootView];
 	[(NSWindow *)_hostWindow orderFront:nil];
 	[[_rootViewController view] layoutIfNeeded];
 	[_rootViewController uikitAppear:NO];
@@ -176,6 +177,7 @@ static void UIKitWindowBecomeKey(UIWindow *window)
 
 	[self setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
 	[self setFrame:NSMakeRect(0, 0, frame.size.width, frame.size.height)];
+	[super setHidden:YES];
 	return self;
 }
 
@@ -189,21 +191,31 @@ static void UIKitWindowBecomeKey(UIWindow *window)
 	return _rootViewController;
 }
 
+- (void)uikitAttachRootView
+{
+	if (_rootViewController == nil)
+		return;
+	UIView *view = [_rootViewController view];
+	if ([view superview] != self) {
+		[view setFrame:[self bounds]];
+		[self addSubview:view];
+		[view attachToWindow:self];
+	}
+}
+
 - (void)setRootViewController:(UIViewController *)controller
 {
 	if (_rootViewController == controller)
 		return;
-	if (_rootViewController != nil)
+	if (_rootViewController != nil && [_rootViewController isViewLoaded])
 		[[_rootViewController view] removeFromSuperview];
 
 	_rootViewController = controller;
 	if (controller == nil)
 		return;
 
-	UIView *view = [controller view];
-	[view setFrame:[self bounds]];
-	[self addSubview:view];
-	[view attachToWindow:self];
+	if (![self isHidden])
+		[self uikitAttachRootView];
 }
 
 - (void)makeKeyAndVisible
@@ -211,6 +223,7 @@ static void UIKitWindowBecomeKey(UIWindow *window)
 	BOOL wasHidden = [self isHidden];
 	UIKitWindowBecomeKey(self);
 	[super setHidden:NO];
+	[self uikitAttachRootView];
 	[(NSWindow *)_hostWindow makeKeyAndOrderFront:nil];
 	[[_rootViewController view] layoutIfNeeded];
 	[_rootViewController uikitAppear:NO];

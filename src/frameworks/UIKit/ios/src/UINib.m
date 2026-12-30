@@ -547,6 +547,12 @@ static double UIKitNibReal(const UIKitNibValueEntry *value)
 		NSString *string = [[NSString alloc] initWithBytes:bytes ?: (const uint8_t *)"" length:length encoding:NSUTF8StringEncoding] ?: @"";
 		return [className isEqualToString:@"NSMutableString"] ? [string mutableCopy] : string;
 	}
+	if ([className isEqualToString:@"NSData"] || [className isEqualToString:@"NSMutableData"]) {
+		NSUInteger length;
+		const uint8_t *bytes = [self decodeBytesForKey:@"NS.bytes" returnedLength:&length];
+		NSData *data = [NSData dataWithBytes:bytes length:length];
+		return [className isEqualToString:@"NSMutableData"] ? [data mutableCopy] : data;
+	}
 	if ([className isEqualToString:@"NSArray"] || [className isEqualToString:@"NSMutableArray"]) {
 		NSArray *members = [self membersOfObject:index];
 		return [className isEqualToString:@"NSMutableArray"] ? [members mutableCopy] : members;
@@ -1196,13 +1202,23 @@ static char UIKitStoryboardKey, UIKitStoryboardIdentifierKey, UIKitSegueTemplate
 
 /* A container's child: added when the container's view loads. */
 @interface UIStoryboardEmbedSegueTemplate : UIStoryboardSegueTemplate
+{
+	UIView *_containerView;
+}
 @end
 @implementation UIStoryboardEmbedSegueTemplate
+- (instancetype)initWithCoder:(NSCoder *)coder
+{
+	if ((self = [super initWithCoder:coder])) {
+		_containerView = [coder decodeObjectForKey:@"UIContainerView"];
+	}
+	return self;
+}
 - (BOOL)uikitPerformsOnViewLoad { return YES; }
 - (void)uikitShow:(UIViewController *)destination from:(UIViewController *)source
 {
 	[source addChildViewController:destination];
-	UIView *container = [source view];
+	UIView *container = _containerView ?: [source view];
 	[[destination view] setFrame:[container bounds]];
 	[[destination view] setAutoresizingMask:UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight];
 	[container addSubview:[destination view]];
