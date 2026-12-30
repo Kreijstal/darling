@@ -16,6 +16,8 @@
 #import <CoreGraphics/CGGeometry.h>
 #import <CoreGraphics/CGColor.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface UIColor : NSObject <NSCopying> {
 @private
 	CGFloat _red, _green, _blue, _alpha;
@@ -24,10 +26,12 @@
 }
 
 + (UIColor *)colorWithRed:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha;
++ (UIColor *)colorWithHue:(CGFloat)hue saturation:(CGFloat)saturation brightness:(CGFloat)brightness alpha:(CGFloat)alpha;
 + (UIColor *)colorWithWhite:(CGFloat)white alpha:(CGFloat)alpha;
 + (UIColor *)colorWithCGColor:(CGColorRef)color;
 
 - (instancetype)initWithRed:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha;
+- (instancetype)initWithHue:(CGFloat)hue saturation:(CGFloat)saturation brightness:(CGFloat)brightness alpha:(CGFloat)alpha;
 - (instancetype)initWithWhite:(CGFloat)white alpha:(CGFloat)alpha;
 - (instancetype)initWithCGColor:(CGColorRef)color;
 
@@ -54,10 +58,11 @@
 @property (nonatomic, readonly) CGFloat blueComponent;
 @property (nonatomic, readonly) CGFloat alphaComponent;
 
-@property (nonatomic, readonly, nonnull) CGColorRef CGColor;
+@property (nonatomic, readonly) CGColorRef CGColor;
 
-- (BOOL)getRed:(CGFloat *)red green:(CGFloat *)green blue:(CGFloat *)blue alpha:(CGFloat *)alpha;
-- (BOOL)getWhite:(CGFloat *)white alpha:(CGFloat *)alpha;
+- (BOOL)getRed:(nullable CGFloat *)red green:(nullable CGFloat *)green blue:(nullable CGFloat *)blue alpha:(nullable CGFloat *)alpha;
+- (BOOL)getHue:(nullable CGFloat *)hue saturation:(nullable CGFloat *)saturation brightness:(nullable CGFloat *)brightness alpha:(nullable CGFloat *)alpha;
+- (BOOL)getWhite:(nullable CGFloat *)white alpha:(nullable CGFloat *)alpha;
 
 - (void)set;
 - (void)setFill;
@@ -67,5 +72,7 @@
 
 @interface UIColor (UINibCoding) <NSSecureCoding>
 @end
+
+NS_ASSUME_NONNULL_END
 
 #endif /* UIKIT_UIColor_H */

@@ -42,8 +42,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)init NS_UNAVAILABLE;
 
 @property (nullable, nonatomic, readonly) NSString *identifier;
-@property (nonatomic, readonly) __kindof UIViewController *sourceViewController;
-@property (nonatomic, readonly) __kindof UIViewController *destinationViewController;
+@property (nonatomic, readonly) __kindof UIViewController *sourceViewController NS_SWIFT_NAME(source);
+@property (nonatomic, readonly) __kindof UIViewController *destinationViewController NS_SWIFT_NAME(destination);
 
 - (void)perform;
 

@@ -402,3 +402,98 @@ extension AttributeScopes {
         }
     }
 }
+
+public typealias _ColorLiteralType = UIColor
+public typealias _ImageLiteralType = UIImage
+
+extension UIColor: _ExpressibleByColorLiteral {
+    public required convenience init(_colorLiteralRed red: Float, green: Float, blue: Float, alpha: Float) {
+        self.init(red: CGFloat(red), green: CGFloat(green), blue: CGFloat(blue), alpha: CGFloat(alpha))
+    }
+}
+
+extension UIImage: _ExpressibleByImageLiteral {
+    public required convenience init(imageLiteralResourceName name: String) {
+        if let cg = UIImage(named: name)?.cgImage {
+            self.init(cgImage: cg)!
+        } else {
+            self.init()
+        }
+    }
+}
+
+extension UIEdgeInsets {
+    public static var zero: UIEdgeInsets { UIEdgeInsetsZero }
+}
+
+extension UIAccessibilityTraits: OptionSet {}
+
+extension UIApplication.LaunchOptionsKey {
+    public static var url: UIApplication.LaunchOptionsKey { UIApplicationLaunchOptionsURLKey }
+}
+
+extension NSData {
+    public typealias ReadingOptions = NSDataReadingOptions
+    public typealias WritingOptions = NSDataWritingOptions
+}
+
+extension UIAccessibilityNotifications {
+    public static var screenChanged: UIAccessibilityNotifications { UIAccessibilityScreenChangedNotification }
+    public static var layoutChanged: UIAccessibilityNotifications { UIAccessibilityLayoutChangedNotification }
+    public static var announcement: UIAccessibilityNotifications { UIAccessibilityAnnouncementNotification }
+    public static var pageScrolled: UIAccessibilityNotifications { UIAccessibilityPageScrolledNotification }
+    public static var pauseAssistiveTechnology: UIAccessibilityNotifications { UIAccessibilityPauseAssistiveTechnologyNotification }
+    public static var resumeAssistiveTechnology: UIAccessibilityNotifications { UIAccessibilityResumeAssistiveTechnologyNotification }
+}
+
+extension CGContext {
+    public func clip(to rect: CGRect) {
+        CGContextClipToRect(self, rect)
+    }
+    public func clear(_ rect: CGRect) {
+        CGContextClearRect(self, rect)
+    }
+    public func setShadow(offset: CGSize, blur: CGFloat, color: CGColor?) {
+        CGContextSetShadowWithColor(self, offset, blur, color)
+    }
+    public func setShadow(offset: CGSize, blur: CGFloat) {
+        CGContextSetShadow(self, offset, blur)
+    }
+    public func beginTransparencyLayer(auxiliaryInfo: CFDictionary?) {
+        CGContextBeginTransparencyLayer(self, auxiliaryInfo)
+    }
+    public func beginTransparencyLayer(in rect: CGRect, auxiliaryInfo: CFDictionary?) {
+        CGContextBeginTransparencyLayerWithRect(self, rect, auxiliaryInfo)
+    }
+    public func endTransparencyLayer() {
+        CGContextEndTransparencyLayer(self)
+    }
+    public func setAlpha(_ alpha: CGFloat) {
+        CGContextSetAlpha(self, alpha)
+    }
+    public func setBlendMode(_ mode: CGBlendMode) {
+        CGContextSetBlendMode(self, mode)
+    }
+    public func setLineWidth(_ width: CGFloat) {
+        CGContextSetLineWidth(self, width)
+    }
+    public func fillEllipse(in rect: CGRect) {
+        CGContextFillEllipseInRect(self, rect)
+    }
+    public func strokeEllipse(in rect: CGRect) {
+        CGContextStrokeEllipseInRect(self, rect)
+    }
+    public func beginPath() {
+        CGContextBeginPath(self)
+    }
+    public func strokePath() {
+        CGContextStrokePath(self)
+    }
+    public func fillPath(using rule: CGPathFillRule = .winding) {
+        if rule == .evenOdd {
+            CGContextEOFillPath(self)
+        } else {
+            CGContextFillPath(self)
+        }
+    }
+}

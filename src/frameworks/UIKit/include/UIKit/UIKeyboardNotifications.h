@@ -34,18 +34,18 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-extern NSNotificationName const UIKeyboardWillShowNotification;
-extern NSNotificationName const UIKeyboardDidShowNotification;
-extern NSNotificationName const UIKeyboardWillHideNotification;
-extern NSNotificationName const UIKeyboardDidHideNotification;
-extern NSNotificationName const UIKeyboardWillChangeFrameNotification;
-extern NSNotificationName const UIKeyboardDidChangeFrameNotification;
+extern NSNotificationName const UIKeyboardWillShowNotification NS_SWIFT_NAME(UIResponder.keyboardWillShowNotification);
+extern NSNotificationName const UIKeyboardDidShowNotification NS_SWIFT_NAME(UIResponder.keyboardDidShowNotification);
+extern NSNotificationName const UIKeyboardWillHideNotification NS_SWIFT_NAME(UIResponder.keyboardWillHideNotification);
+extern NSNotificationName const UIKeyboardDidHideNotification NS_SWIFT_NAME(UIResponder.keyboardDidHideNotification);
+extern NSNotificationName const UIKeyboardWillChangeFrameNotification NS_SWIFT_NAME(UIResponder.keyboardWillChangeFrameNotification);
+extern NSNotificationName const UIKeyboardDidChangeFrameNotification NS_SWIFT_NAME(UIResponder.keyboardDidChangeFrameNotification);
 
-extern NSString *const UIKeyboardFrameBeginUserInfoKey;
-extern NSString *const UIKeyboardFrameEndUserInfoKey;
-extern NSString *const UIKeyboardAnimationDurationUserInfoKey;
-extern NSString *const UIKeyboardAnimationCurveUserInfoKey;
-extern NSString *const UIKeyboardIsLocalUserInfoKey;
+extern NSString *const UIKeyboardFrameBeginUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardFrameBeginUserInfoKey);
+extern NSString *const UIKeyboardFrameEndUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardFrameEndUserInfoKey);
+extern NSString *const UIKeyboardAnimationDurationUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardAnimationDurationUserInfoKey);
+extern NSString *const UIKeyboardAnimationCurveUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardAnimationCurveUserInfoKey);
+extern NSString *const UIKeyboardIsLocalUserInfoKey NS_SWIFT_NAME(UIResponder.keyboardIsLocalUserInfoKey);
 extern NSString *const UIKeyboardCenterBeginUserInfoKey;
 extern NSString *const UIKeyboardCenterEndUserInfoKey;
 extern NSString *const UIKeyboardBoundsUserInfoKey;

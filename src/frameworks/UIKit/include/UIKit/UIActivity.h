@@ -26,7 +26,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class UIActivityViewController;
 
-typedef NSString * UIActivityType NS_TYPED_EXTENSIBLE_ENUM;
+typedef NSString * UIActivityType NS_TYPED_EXTENSIBLE_ENUM NS_SWIFT_NAME(UIActivity.ActivityType);
 
 UIKIT_EXTERN UIActivityType const UIActivityTypePostToFacebook;
 UIKIT_EXTERN UIActivityType const UIActivityTypePostToTwitter;

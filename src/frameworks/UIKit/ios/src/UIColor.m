@@ -239,6 +239,25 @@
 	return YES;
 }
 
+- (BOOL)getHue:(CGFloat *)hue saturation:(CGFloat *)saturation brightness:(CGFloat *)brightness alpha:(CGFloat *)alpha
+{
+	CGFloat maxV = _red > _green ? (_red > _blue ? _red : _blue) : (_green > _blue ? _green : _blue);
+	CGFloat minV = _red < _green ? (_red < _blue ? _red : _blue) : (_green < _blue ? _green : _blue);
+	CGFloat delta = maxV - minV;
+	CGFloat h = 0.0, s = (maxV > 0.0) ? (delta / maxV) : 0.0;
+	if (delta > 0.0) {
+		if (maxV == _red) h = (_green - _blue) / delta + (_green < _blue ? 6.0 : 0.0);
+		else if (maxV == _green) h = (_blue - _red) / delta + 2.0;
+		else h = (_red - _green) / delta + 4.0;
+		h /= 6.0;
+	}
+	if (hue) *hue = h;
+	if (saturation) *saturation = s;
+	if (brightness) *brightness = maxV;
+	if (alpha) *alpha = _alpha;
+	return YES;
+}
+
 - (BOOL)getWhite:(CGFloat *)white alpha:(CGFloat *)alpha
 {
 	if (white) *white = (_red + _green + _blue) / 3;

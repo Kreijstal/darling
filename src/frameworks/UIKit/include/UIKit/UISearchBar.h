@@ -24,6 +24,7 @@
 #import <UIKit/UITextField.h>
 #import <UIKit/UITextInputSupport.h>
 #import <UIKit/UIGeometry.h>
+#import <UIKit/UIInterface.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -121,7 +122,7 @@ typedef NS_ENUM(NSInteger, UISearchBarIcon) {
 @property (nullable, nonatomic, strong) UIColor *barTintColor;
 @property (nonatomic, readonly) UISearchTextField *searchTextField;
 - (void)setShowsCancelButton:(BOOL)showsCancelButton animated:(BOOL)animated;
-@property (nonatomic) NSInteger barStyle;
+@property (nonatomic) UIBarStyle barStyle;
 @property (nonatomic, getter=isTranslucent) BOOL translucent;
 @property (nonatomic) BOOL showsBookmarkButton;
 @property (nonatomic) BOOL showsSearchResultsButton;
